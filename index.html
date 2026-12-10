@@ -243,7 +243,7 @@ button,a{font:inherit;color:inherit;touch-action:manipulation}
 .lb button.press{transform:translateY(3px);box-shadow:0 1px 0 #b8862a}
 .lb button.x{background:linear-gradient(180deg,#2a5a78,#134C69);color:#fff;box-shadow:0 4px 0 #0b2e40}
 </style>
-<div class="lb" id="lb" role="dialog" aria-modal="true"><img id="lbI" alt=""><p id="lbT"></p><div class="nav"><button id="lbP" aria-label="Anterior">‹</button><button class="x" id="lbX" aria-label="Cerrar">✕</button><button id="lbN" aria-label="Siguiente">›</button></div></div>
+<div class="lb" id="lb" role="dialog" aria-modal="true"><img id="lbI" alt=""><p id="lbT"></p><div class="nav"><button class="x" id="lbX" aria-label="Cerrar">✕</button></div></div>
 <div class="scrim" id="scrim"></div>
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
   <div class="grab"></div>
@@ -639,8 +639,7 @@ function lbPaint(){ const m=lbL[lbk]; $("lbI").src=m.img; $("lbT").textContent=m
 document.addEventListener("click", e=>{
   const cp=e.target.closest("[data-copy]"); if(cp){ const t=cp.dataset.copy, L=T[lang]; Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>{cp.textContent=L.copiado;setTimeout(()=>cp.textContent=L.copiar,1400)}).catch(()=>{}); return; }
   const ph=e.target.closest("[data-ph]"); if(ph){ e.preventDefault(); const [k,i]=ph.dataset.ph.split(":"); lbL=phList(k); lbk=+i; lbPaint(); $("lb").classList.add("on"); return; }
-  if(e.target.closest("#lbX")||e.target.id==="lb"){ $("lb").classList.remove("on"); return; }
-  if(e.target.closest("#lbN,#lbP")){ const d=e.target.closest("#lbN")?1:-1; lbk=(lbk+d+lbL.length)%lbL.length; lbPaint(); return; }
+  if(e.target.closest("#lb")){ e.preventDefault(); $("lb").classList.remove("on"); return; }
   if(dragged && e.target.closest("#mapw")){ dragged=false; return; }
   if(e.target.closest("#zin")){ zoomAt(1.5); return; }
   if(e.target.closest("#zout")){ zoomAt(1/1.5); return; }
