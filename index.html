@@ -438,16 +438,17 @@ const T = {
   wifiRed:"Wi-Fi · red", wifiClave:"Wi-Fi · clave", copiar:"Copiar", copiado:"Copiado",
   yourCab:"¿Cuál es tu cabaña?", homeN:"Cabañas Costa Norte", homeD:"Tu alojamiento",
   arr:c=>[["chat","Avísanos tu hora de llegada","Por WhatsApp, idealmente el día anterior."],["pinm","Puerta peatonal","Es la puerta verde con el número 1065, al medio de la fila de adelante (entre las cabañas 2 y 5). A su derecha está el teclado: marca la clave de 4 dígitos que te enviamos y termina siempre con la tecla # (numeral: la de las dos rayitas cruzadas, no el asterisco *)."],["key","Llaves","Las indicaciones para retirar las llaves te llegan por WhatsApp con el pago completo. El juego trae 4 llaves: con ellas abres la puerta peatonal y el portón de tu auto."],["car","Después, el auto",c?parkTxt("es",c):"Con las llaves en la mano, vuelve por el auto y entra por el portón de tu cabaña. 1 auto por cabaña."],["clock","Personal en el lugar","Nuestro equipo está en las cabañas hasta las "+P.personalHasta+". Si algo falla al llegar, escríbenos: LLEGUÉ - CABAÑA y tu número."]],
-  rows:{front:"Fila de adelante, hacia la calle.",back:"Fila de atrás, mirando al bosque."},
+  rows:{front:"Fila de adelante, hacia la calle.",back:"Fila de atrás, hacia el sector del futuro parque."},
   park:{under78:"Estacionas debajo de las cabañas 7 y 8",under:"Estacionas debajo de la cabaña",left:"Estacionas al lado izquierdo de la cabaña",left8:"Estacionas pegado a la reja, al costado de la cabaña 8, para dejar libre el paso del auto de la 7, que va debajo de las cabañas"},
   gate:{front:"entrando por el portón frente a tu cabaña.",side3:"entrando por el portón del costado, por calle El Canelo.",palm:"entrando por el portón del muro lateral, entre las palmeras.",g78:"entrando por el portón compartido de las cabañas 7 y 8, en el costado opuesto."},
-  intro:"Cabañas de dos pisos en medio del bosque, a 4 cuadras de playa El Canelo (unos 7 minutos a pie). Cocina abierta, living con sillón y una terraza cerrada para disfrutar del entorno. Ojo: están sobre pilotes y tienen dos escaleras altas, no son cómodas para personas con movilidad reducida ni niños muy pequeños.",
+  entH:"Nuestro entorno", entP:"Antes estábamos rodeados de un bello bosque. Con el temporal de agosto cayeron muchos árboles y, por la seguridad de la comunidad, la municipalidad retiró los que quedaban en riesgo. Hoy esa área tiene en marcha un proyecto de reforestación y un parque de paseo. Mientras tanto, el paisaje se ve distinto a como lo conocían nuestros huéspedes, pero creemos que cuando esté listo será un espacio recreativo, activo y gratuito, a pasos de las cabañas.",
+  intro:"Cabañas de dos pisos, a 4 cuadras de playa El Canelo (unos 7 minutos a pie). Cocina abierta, living con sillón y una terraza cerrada para disfrutar del entorno. Ojo: están sobre pilotes y tienen dos escaleras altas, no son cómodas para personas con movilidad reducida ni niños muy pequeños.",
   groups:[
    ["pot","Cocina","Cocina a gas, refri, microondas y tetera",["Vajilla y cubiertos","Ollas y sartenes","Utensilios de cocina básicos","Refrigerador","Microondas","Tetera para la cocina"],["Horno","Hervidor eléctrico","Juguera"]],
    ["bed","Dormitorios","2 dormitorios para 4 personas",["Sábanas y frazadas incluidas","Calefacción eléctrica","Las toallas no están incluidas, por lo que te recomendamos considerar traer las tuyas"],[]],
    ["bath","Baño","1 baño con ducha de agua caliente",["Calefón a gas automático","Secador de pelo","Si el agua sale fría, revisa si la cocina enciende: si no, avísanos (es el gas)"],[]],
    ["tv","Living y TV","Smart TV en el living y en el dormitorio",["Sin TV cable: canales abiertos por YouTube","Para streaming usa tu propia cuenta"],[]],
-   ["sun","Terraza","Terraza cerrada con vista al bosque",["Ideal para el desayuno o la once","Área de fumadores: se puede fumar en la terraza con las ventanas abiertas y los ventanales hacia el living cerrados","No se puede asar en la terraza"],[]],
+   ["sun","Terraza","Terraza cerrada con termopanel",["Ideal para el desayuno o la once","Área de fumadores: se puede fumar en la terraza con las ventanas abiertas y los ventanales hacia el living cerrados","No se puede asar en la terraza"],[]],
    ["grill","Quincho y parrillas","Área de asados común, junto a la cabaña 8",["Libre uso, con luz (interruptor cerca de las asaderas)","Volumen moderado y todo limpio al terminar","Es el único espacio común del complejo, además de las tinajas"],[]],
    ["rules","Normas","Silencio de 21:00 a 10:00",["Las cabañas son pareadas: cuida el ruido siempre","Sin fiestas ni celebraciones","Sin visitas: solo las personas de la reserva","Sin mascotas","No fumar dentro de la cabaña: solo en la terraza","No asar dentro de la cabaña","1 auto por cabaña"],[]]
   ],
@@ -459,7 +460,7 @@ const T = {
   tinCta:"Agendar tinaja por WhatsApp", tinMsg:c=>"Hola, quiero agendar la tinaja"+(c?" (cabaña "+c+")":"")+". ¿Qué horarios tienen disponibles?",
   mediaP:"Toca una foto para verla en grande.", soon:"Próximamente",
   outH:"Antes de salir", outP:"Marca cada punto y avísanos al terminar.",
-  co:["Lavar la loza","Basura en bolsas cerradas, a los tachos verdes","Apagar luces y estufas","Cerrar la llave del gas","Cerrar ventanas y puertas","Dejar las 4 llaves en la caja negra de la cabaña","Revisar que no quede nada tuyo"],
+  co:["Lavar la loza y dejarla lavada, sin guardarla","Las camas, tal como están: no hace falta hacerlas ni quitar las sábanas","Basura en bolsas cerradas, en el tacho verde frente a tu cabaña (tiene tu número), y el tacho bien tapado","Apagar luces y estufas","Cerrar la llave del gas","Cerrar ventanas y puertas","Revisar que no quede nada tuyo","Al final: abre primero la puerta peatonal, luego deja las 4 llaves en la caja y gira los números de la clave para que quede cerrada"],
   of:"de", done:"listos", tellOut:"Avisar que salí", msgOut:c=>"Hola, ya hicimos el check-out"+(c?" de la cabaña "+c:"")+". ¡Gracias!",
   forgot:"Objetos olvidados: los guardamos hasta que tú o alguien autorizado los retire. No hacemos envíos.",
   wsMsg:"Hola, tengo una consulta sobre mi estadía en las Cabañas Costa Norte.",
@@ -471,16 +472,17 @@ const T = {
   wifiRed:"Wi-Fi · network", wifiClave:"Wi-Fi · password", copiar:"Copy", copiado:"Copied",
   yourCab:"Which cabin are you in?", homeN:"Cabañas Costa Norte", homeD:"Your stay",
   arr:c=>[["chat","Tell us your arrival time","On WhatsApp, ideally the day before."],["pinm","Pedestrian gate","It is the green door with the number 1065, in the middle of the front row (between cabins 2 and 5). The keypad is on its right: enter the 4-digit code we sent you and always finish with the # key (the hash sign, not the asterisk *)."],["key","Keys","How to pick up the keys is sent on WhatsApp once payment is complete. The set has 4 keys: they open the pedestrian gate and your car gate."],["car","Then, the car",c?parkTxt("en",c):"With the keys in hand, go back for the car and drive in through your cabin's gate. 1 car per cabin."],["clock","Staff on site","Our team is at the cabins until "+P.personalHasta+". If anything fails on arrival, message us: ARRIVED - CABIN and your number."]],
-  rows:{front:"Front row, facing the street.",back:"Back row, facing the woods."},
+  rows:{front:"Front row, facing the street.",back:"Back row, facing the future park area."},
   park:{under78:"You park under cabins 7 and 8",under:"You park under the cabin",left:"You park on the left side of the cabin",left8:"You park next to the fence, beside cabin 8, keeping the way clear for cabin 7's car, which goes under the cabins"},
   gate:{front:"through the gate in front of your cabin.",side3:"through the side gate on El Canelo street.",palm:"through the side-wall gate, between the palm trees.",g78:"through the gate on the far side (gate 7 & 8)."},
-  intro:"Two-storey cabins in the woods, 4 blocks from El Canelo beach (about a 7-minute walk). Open kitchen, living room with sofa and an enclosed terrace. Note: they stand on stilts with two steep staircases, so they are not comfortable for people with reduced mobility or very young children.",
+  entH:"Our surroundings", entP:"We used to be surrounded by a beautiful forest. During the August storm many trees fell and, for the safety of the community, the municipality removed the ones still at risk. That area now has a reforestation project and a walking park underway. Meanwhile the landscape looks different from what our guests knew, but we believe that once it is finished it will be a free, active, recreational space just steps from the cabins.",
+  intro:"Two-storey cabins, 4 blocks from El Canelo beach (about a 7-minute walk). Open kitchen, living room with sofa and an enclosed terrace. Note: they stand on stilts with two steep staircases, so they are not comfortable for people with reduced mobility or very young children.",
   groups:[
    ["pot","Kitchen","Gas stove, fridge, microwave and kettle",["Dishes and cutlery","Pots and pans","Basic kitchen utensils","Fridge","Microwave","Stovetop kettle"],["Oven","Electric kettle","Blender"]],
    ["bed","Bedrooms","2 bedrooms for 4 guests",["Sheets and blankets included","Electric heating","Towels are not included, so we kindly recommend bringing your own"],[]],
    ["bath","Bathroom","1 bathroom with hot shower",["Automatic gas water heater","Hair dryer","If the water runs cold, check the stove lights: if not, tell us (it's the gas)"],[]],
    ["tv","Living & TV","Smart TV in the living room and bedroom",["No cable: free channels via YouTube","Use your own streaming accounts"],[]],
-   ["sun","Terrace","Enclosed terrace facing the woods",["Great for breakfast","Smoking area: you may smoke on the terrace with the windows open and the glass doors to the living room closed","No grilling on the terrace"],[]],
+   ["sun","Terrace","Enclosed terrace with double glazing",["Great for breakfast","Smoking area: you may smoke on the terrace with the windows open and the glass doors to the living room closed","No grilling on the terrace"],[]],
    ["grill","BBQ area","Shared grill area next to cabin 8",["Free to use, with lights (switch by the grills)","Keep it quiet and clean up after"],[]],
    ["rules","House rules","Quiet hours 9 pm to 10 am",["Cabins are semi-detached: keep noise down","No parties","No visitors: only registered guests","No pets","No smoking indoors: only on the terrace","No grilling indoors","1 car per cabin"],[]]
   ],
@@ -492,7 +494,7 @@ const T = {
   tinCta:"Book the hot tub on WhatsApp", tinMsg:c=>"Hi, I'd like to book the hot tub"+(c?" (cabin "+c+")":"")+". What times are available?",
   mediaP:"Tap a photo to see it full size.", soon:"Coming soon",
   outH:"Before you leave", outP:"Tick each item and let us know when you're done.",
-  co:["Wash the dishes","Trash in closed bags, to the green bins","Turn off lights and heaters","Close the gas valve","Close windows and doors","Leave the 4 keys in the cabin's black box","Check you haven't left anything"],
+  co:["Wash the dishes and leave them out, no need to put them away","Leave the beds as they are: no need to make them or strip the sheets","Trash in closed bags, in the green bin in front of your cabin (it has your number), with the lid closed","Turn off lights and heaters","Close the gas valve","Close windows and doors","Check you haven't left anything","Last step: first open the pedestrian gate, then put the 4 keys in the box and spin the code numbers so it stays locked"],
   of:"of", done:"done", tellOut:"Tell host I've left", msgOut:c=>"Hi, we've checked out"+(c?" of cabin "+c:"")+". Thank you!",
   forgot:"Lost items are kept until you or someone you authorise picks them up. We don't ship items.",
   wsMsg:"Hi, I have a question about my stay at Cabañas Costa Norte.",
@@ -504,16 +506,17 @@ const T = {
   wifiRed:"Wi-Fi · rede", wifiClave:"Wi-Fi · senha", copiar:"Copiar", copiado:"Copiado",
   yourCab:"Qual é a sua cabana?", homeN:"Cabañas Costa Norte", homeD:"Sua hospedagem",
   arr:c=>[["chat","Avise seu horário de chegada","Pelo WhatsApp, de preferência no dia anterior."],["pinm","Portão de pedestres","É a porta verde com o número 1065, no meio da fileira da frente (entre as cabanas 2 e 5). À direita fica o teclado: digite a senha de 4 dígitos que enviamos e termine sempre com a tecla # (cerquilha, o jogo da velha, não o asterisco *)."],["key","Chaves","As instruções para pegar as chaves chegam pelo WhatsApp após o pagamento. O jogo tem 4 chaves: abrem o portão de pedestres e o portão do carro."],["car","Depois, o carro",c?parkTxt("pt",c):"Com as chaves na mão, volte para o carro e entre pelo portão da sua cabana. 1 carro por cabana."],["clock","Equipe no local","Nossa equipe fica nas cabanas até as "+P.personalHasta+". Se algo falhar na chegada, escreva: CHEGUEI - CABANA e o número."]],
-  rows:{front:"Fileira da frente, voltada para a rua.",back:"Fileira de trás, de frente para o bosque."},
+  rows:{front:"Fileira da frente, voltada para a rua.",back:"Fileira de trás, voltada para a área do futuro parque."},
   park:{under78:"Você estaciona embaixo das cabanas 7 e 8",under:"Você estaciona embaixo da cabana",left:"Você estaciona do lado esquerdo da cabana",left8:"Você estaciona junto à cerca, ao lado da cabana 8, deixando livre a passagem do carro da cabana 7, que fica embaixo das cabanas"},
   gate:{front:"entrando pelo portão em frente à sua cabana.",side3:"entrando pelo portão lateral, na rua El Canelo.",palm:"entrando pelo portão do muro lateral, entre as palmeiras.",g78:"entrando pelo portão do lado oposto (portão 7 e 8)."},
-  intro:"Cabanas de dois andares no meio do bosque, a 4 quadras da praia El Canelo (uns 7 minutos a pé). Cozinha aberta, sala com sofá e terraço fechado. Atenção: ficam sobre pilares e têm duas escadas altas, não são confortáveis para pessoas com mobilidade reduzida nem crianças muito pequenas.",
+  entH:"Nosso entorno", entP:"Antes estávamos cercados por um belo bosque. Com o temporal de agosto muitas árvores caíram e, pela segurança da comunidade, a prefeitura retirou as que ainda ofereciam risco. Hoje essa área tem em andamento um projeto de reflorestamento e um parque de passeio. Enquanto isso, a paisagem está diferente de como nossos hóspedes conheciam, mas acreditamos que, quando estiver pronto, será um espaço recreativo, ativo e gratuito, a poucos passos das cabanas.",
+  intro:"Cabanas de dois andares, a 4 quadras da praia El Canelo (uns 7 minutos a pé). Cozinha aberta, sala com sofá e terraço fechado. Atenção: ficam sobre pilares e têm duas escadas altas, não são confortáveis para pessoas com mobilidade reduzida nem crianças muito pequenas.",
   groups:[
    ["pot","Cozinha","Fogão a gás, geladeira, micro-ondas e chaleira",["Louça e talheres","Panelas e frigideiras","Utensílios básicos","Geladeira","Micro-ondas","Chaleira de fogão"],["Forno","Chaleira elétrica","Liquidificador"]],
    ["bed","Quartos","2 quartos para 4 pessoas",["Lençóis e cobertores incluídos","Aquecedor elétrico","As toalhas não estão incluídas; recomendamos gentilmente trazer as suas"],[]],
    ["bath","Banheiro","1 banheiro com chuveiro quente",["Aquecedor a gás automático","Secador de cabelo","Se a água sair fria, veja se o fogão acende: se não, avise (é o gás)"],[]],
    ["tv","Sala e TV","Smart TV na sala e no quarto",["Sem TV a cabo: canais abertos pelo YouTube","Use sua própria conta de streaming"],[]],
-   ["sun","Terraço","Terraço fechado com vista para o bosque",["Ótimo para o café da manhã","Área de fumantes: é permitido fumar no terraço com as janelas abertas e as portas de vidro para a sala fechadas","Proibido churrasco no terraço"],[]],
+   ["sun","Terraço","Terraço fechado com vidro duplo",["Ótimo para o café da manhã","Área de fumantes: é permitido fumar no terraço com as janelas abertas e as portas de vidro para a sala fechadas","Proibido churrasco no terraço"],[]],
    ["grill","Churrasqueiras","Área comum ao lado da cabana 8",["Uso livre, com luz (interruptor perto das grelhas)","Volume moderado e tudo limpo ao terminar"],[]],
    ["rules","Regras","Silêncio das 21h às 10h",["Cabanas geminadas: cuidado com o barulho","Sem festas","Sem visitas: só os hóspedes da reserva","Sem animais","Proibido fumar dentro da cabana: só no terraço","Proibido churrasco dentro da cabana","1 carro por cabana"],[]]
   ],
@@ -525,7 +528,7 @@ const T = {
   tinCta:"Agendar ofurô pelo WhatsApp", tinMsg:c=>"Olá, quero agendar o ofurô"+(c?" (cabana "+c+")":"")+". Quais horários têm disponíveis?",
   mediaP:"Toque numa foto para ver em tamanho grande.", soon:"Em breve",
   outH:"Antes de sair", outP:"Marque cada item e nos avise ao terminar.",
-  co:["Lavar a louça","Lixo em sacos fechados, nos contêineres verdes","Desligar luzes e aquecedores","Fechar o registro do gás","Fechar janelas e portas","Deixar as 4 chaves na caixa preta da cabana","Conferir se não esqueceu nada"],
+  co:["Lavar a louça e deixá-la lavada, sem guardar","As camas, do jeito que estão: não precisa arrumar nem tirar os lençóis","Lixo em sacos fechados, no contêiner verde em frente à sua cabana (tem o seu número), com a tampa fechada","Desligar luzes e aquecedores","Fechar o registro do gás","Fechar janelas e portas","Conferir se não esqueceu nada","No final: abra primeiro o portão de pedestres, depois deixe as 4 chaves na caixa e gire os números do código para que fique trancada"],
   of:"de", done:"feitos", tellOut:"Avisar que saí", msgOut:c=>"Olá, já fizemos o check-out"+(c?" da cabana "+c:"")+". Obrigado!",
   forgot:"Objetos esquecidos ficam guardados até você ou alguém autorizado retirar. Não fazemos envios.",
   wsMsg:"Olá, tenho uma dúvida sobre minha estadia nas Cabañas Costa Norte.",
@@ -590,7 +593,7 @@ const groups = L => L.groups.map(([i,t,s,more,no])=>`<details class="grp"><summa
 function sheetHTML(k){
   const L=T[lang];
   if(k==="in") return [L.tiles.in, times(L)+picker(L)+notas(1)+gal(arrPics(),"a")+rows(L.arr(cab))+`<a class="cta" href="${maps(P.mapsCabanas)}">${esc(L.irHome)}</a>`];
-  if(k==="stay") return [L.tiles.stay, picker(L)+notas(0)+wifiCard(L)+`<p class="intro">${esc(L.intro)}</p>`+groups(L)];
+  if(k==="stay") return [L.tiles.stay, picker(L)+notas(0)+wifiCard(L)+`<p class="intro">${esc(L.intro)}</p><div class="intro" style="background:var(--soft);border-left:4px solid var(--gold);padding:10px 12px;border-radius:10px"><b>${esc(L.entH)}</b><br>${esc(L.entP)}</div>`+groups(L)];
   if(k==="tinaja"){ const m=MEDIA.find(x=>x.t.es==="La tinaja");
     return [L.tiles.tinaja, gal([...TIN_PICS,...(m&&m.img?[m]:[])],"t")
       + picker(L) + `<p class="intro" style="background:var(--soft);border-left:4px solid var(--gold);padding:10px 12px;border-radius:10px">${esc(!cab?L.tinNone:CAB[cab].t?L.tinInc:L.tinRent)}</p>`
