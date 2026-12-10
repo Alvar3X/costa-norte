@@ -311,8 +311,8 @@ const NOTAS = {
 const ARR_GEN=[{img:"fotos/puerta.jpg",t:T3("Puerta peatonal (1065) y su teclado","Pedestrian gate (1065) and keypad","Portão de pedestres (1065) e teclado")},
   {img:"fotos/teclado.jpg",t:T3("Teclado: 4 dígitos y luego #","Keypad: 4 digits, then #","Teclado: 4 dígitos e depois #")}];
 const PORTON=n=>({img:`fotos/p${n}.jpg`,t:T3(`Portón cabaña ${n}`,`Cabin ${n} car gate`,`Portão da cabana ${n}`)});
-const CAJA={2:"i",5:"d",6:"i",7:"i",8:"d"};
-const ENTRADA=n=>{const c=CAJA[n];return {img:`fotos/e${n}.jpg`,t:c?T3(`Entrada cabaña ${n}: la caja de llaves está a la ${c=="d"?"derecha":"izquierda"} al subir la escalera`,`Cabin ${n} entrance: the key box is on your ${c=="d"?"right":"left"} as you go up the stairs`,`Entrada da cabana ${n}: a caixa das chaves fica à ${c=="d"?"direita":"esquerda"} ao subir a escada`):T3(`Entrada cabaña ${n}`,`Cabin ${n} entrance`,`Entrada da cabana ${n}`)};};
+const CAJA={1:"d",2:"i",5:"d",6:"i",7:"i",8:"d"};
+const ENTRADA=n=>{const c=CAJA[n];return {img:`fotos/e${n}.jpg`,t:c?T3(`Entrada cabaña ${n}: la caja de llaves está a la ${c=="d"?"derecha":"izquierda"} al subir la escalera`+(n==1?", detrás del poste con el número 1":""),`Cabin ${n} entrance: the key box is on your ${c=="d"?"right":"left"} as you go up the stairs`+(n==1?", behind the post with the number 1":""),`Entrada da cabana ${n}: a caixa das chaves fica à ${c=="d"?"direita":"esquerda"} ao subir a escada`+(n==1?", atrás do poste com o número 1":"")):T3(`Entrada cabaña ${n}`,`Cabin ${n} entrance`,`Entrada da cabana ${n}`)};};
 const P78={img:"fotos/p78.jpg",t:T3("Portón cabañas 7 y 8 (desde la calle)","Gate for cabins 7 & 8 (from the street)","Portão das cabanas 7 e 8 (da rua)")};
 const ARR_CAB={1:[PORTON(1),ENTRADA(1)],2:[PORTON(2),ENTRADA(2)],3:[PORTON(3)],4:[PORTON(4)],5:[PORTON(5),ENTRADA(5)],6:[PORTON(6),ENTRADA(6)],
   7:[P78,{img:"fotos/est7.jpg",t:T3("Estacionamiento 7: debajo de las cabañas","Cabin 7 parking: under the cabins","Vaga da 7: embaixo das cabanas")},ENTRADA(7)],
