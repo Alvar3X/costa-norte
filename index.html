@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#134C69"><meta name="color-scheme" content="only light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cabañas VR">
+<title>Cabañas Costa Norte</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="Guía para huéspedes de las Cabañas Costa Norte, Algarrobo · VR Alojamientos">
+<meta property="og:title" content="Cabañas Costa Norte · Guía del huésped">
+<meta property="og:description" content="Llegada, tu cabaña, tinaja, fotos y lugares cercanos.">
+<meta property="og:image" content="icons/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: anfitrión VR, claro y cercano, sin rodeos
+   IDEA: la tarjeta de bienvenida de la cabaña con un mapa dibujado de la costa
+   PICTURE: mapa de Algarrobo trazado desde coordenadas reales, con pines por categoría
+   COLOUR and TYPE: azul VR #134C69, turquesa #0C7990, dorado #F3BB4A; Calibri/Carlito
+   LAYOUT: una sola pantalla: barra, mapa con filtros, botones; los detalles abren en paneles */
+:root{color-scheme:light;--bg:#ffffff;--fg:#4F5458;--title:#134C69;--acc:#0C7990;--gold:#F3BB4A;--card:#1A3D52;--soft:#EDF4F7;--line:#D0D0D0;--sea:#cfe6ee;--land:#fbf7ec;--land2:#e8e0cb;--road:#ffffff}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}  /* siempre en blanco, como la marca VR */
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;width:100%;max-width:100vw;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+.app{overflow:hidden;width:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 Calibri,Carlito,"Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+h1,h2,h3{color:var(--title);line-height:1.1;margin:0;text-wrap:balance}
+button,a{font:inherit;color:inherit;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="v-relieve">
+
+<style>
+.app{height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:stretch;border-top:5px solid var(--gold);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px 4px}
+.who small{display:block;font-size:13px;color:var(--acc);font-weight:700}
+.who h1{font-size:clamp(22px,6vw,30px)}
+.lang{display:flex;background:var(--soft);border-radius:99px;padding:3px;flex:none}
+.lang button{border:0;background:none;min-height:38px;min-width:42px;border-radius:99px;font-weight:700;font-size:14px;cursor:pointer;color:var(--title)}
+.lang button[aria-pressed=true]{background:var(--title);color:var(--bg)}
+.chips{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px 16px 6px;overflow:hidden}
+.chips::-webkit-scrollbar{display:none}
+.chips button{border:1.5px solid var(--line);background:var(--bg);color:var(--title);border-radius:99px;min-height:36px;padding:0 6px;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;overflow:hidden}
+.chips button svg{width:16px;height:16px;stroke:var(--acc);fill:none;stroke-width:2.2}
+.chips button[aria-pressed=true]{background:var(--title);border-color:var(--title);color:var(--bg)}
+.chips button[aria-pressed=true] svg{stroke:var(--gold)}
+</style>
+<style>
+/* ---------- LABORATORIO: selector de versión ---------- */
+.lab{flex:none;display:flex;align-items:center;gap:5px;padding:4px 16px 0;font-size:12px;color:var(--fg)}
+.lab span{font-weight:700;color:var(--acc)}
+.lab button{border:0;border-radius:99px;min-height:28px;padding:0 10px;font-weight:700;font-size:12px;background:var(--soft);color:var(--title);cursor:pointer}
+.lab button[aria-pressed=true]{background:var(--gold);color:#134C69}
+/* sin estados pegados en el teléfono */
+@media (hover:none){.tile:hover,.chips button:hover{filter:none}}
+:root{--ease:cubic-bezier(.23,1,.32,1);--spring:cubic-bezier(.34,1.56,.64,1);
+  --tileTop:#ffffff;--tileBot:#e3eef3;--edge:#b9cfd9;--edgeWs:#0b2231;--edgeGold:#b8862a}
+
+/* ===== Versión RELIEVE (como FKL): luz arriba, canto grueso abajo, se hunde al tocar ===== */
+.v-relieve .tile,.v-relieve .more{background:linear-gradient(180deg,var(--tileTop),var(--tileBot));border:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(0,0,0,.06),0 4px 0 var(--edge),0 7px 12px rgba(19,76,105,.18);
+  transition:transform 120ms var(--ease),box-shadow 120ms var(--ease)}
+.v-relieve .tile svg{filter:drop-shadow(0 1px 0 rgba(255,255,255,.6))}
+.v-relieve .tile.ws{background:linear-gradient(180deg,#245171,#163548);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 0 var(--edgeWs),0 7px 12px rgba(0,0,0,.25)}
+.v-relieve .more{border:0}
+.v-relieve .chips button,.v-relieve .lang button,.v-relieve .pick button,.v-relieve .city button{border:0;background:linear-gradient(180deg,var(--tileTop),var(--tileBot));box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 3px 0 var(--edge),0 4px 8px rgba(19,76,105,.14);transition:transform 120ms var(--ease),box-shadow 120ms var(--ease)}
+.v-relieve .chips{padding-bottom:9px}
+.v-relieve .chips button[aria-pressed=true],.v-relieve .lang button[aria-pressed=true]{background:linear-gradient(180deg,#1f6a8f,#134C69);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 0 #0b2e40,0 0 14px rgba(12,121,144,.35)}
+.v-relieve .pick button[aria-pressed=true],.v-relieve .city button[aria-pressed=true]{background:linear-gradient(180deg,#ffd27a,#F3BB4A);color:#134C69;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 3px 0 var(--edgeGold)}
+.v-relieve .lang{background:#dce8ee;box-shadow:inset 0 2px 5px rgba(0,0,0,.18);gap:3px}
+.v-relieve .lang button:not([aria-pressed=true]){background:none;box-shadow:none}
+.v-relieve .cta,.v-relieve .pop a{background:linear-gradient(180deg,#ffd987 0%,#F3BB4A 60%,#e6a93a 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -2px 0 rgba(120,80,0,.2),0 4px 0 var(--edgeGold),0 8px 16px rgba(243,187,74,.35);transition:transform 120ms var(--ease),box-shadow 120ms var(--ease)}
+.v-relieve .sh button{box-shadow:0 3px 0 var(--edge);transition:transform 120ms var(--ease),box-shadow 120ms var(--ease)}
+.v-relieve .press:not(.pin){transform:translateY(3px) scale(.985)!important;transition-duration:60ms!important;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.18),0 1px 0 var(--edge)!important}
+.v-relieve .cta.press,.v-relieve .pop a.press{box-shadow:inset 0 2px 8px rgba(120,80,0,.3),0 1px 0 var(--edgeGold)!important}
+
+/* ===== Versión BURBUJA: tarjetas suaves que se encogen y rebotan al soltar ===== */
+.v-burbuja .tile{background:var(--bg);border-radius:22px;box-shadow:0 1px 2px rgba(19,76,105,.08),0 8px 22px rgba(19,76,105,.14);transition:transform 380ms var(--spring),box-shadow 200ms ease}
+.v-burbuja .tile svg{box-sizing:content-box;padding:6px;border-radius:50%;background:var(--soft);width:22px;height:22px}
+.v-burbuja .tile.ws{background:linear-gradient(160deg,#1f5a7a,#134C69)}
+.v-burbuja .tile.ws svg{background:rgba(243,187,74,.18)}
+.v-burbuja .chips button,.v-burbuja .pick button,.v-burbuja .city button{border:0;box-shadow:0 4px 12px rgba(19,76,105,.13);transition:transform 380ms var(--spring)}
+.v-burbuja .chips{padding-bottom:9px}
+.v-burbuja .more{border:0;background:var(--soft);transition:transform 380ms var(--spring)}
+.v-burbuja .cta,.v-burbuja .pop a{border-radius:99px;box-shadow:0 8px 20px rgba(243,187,74,.45);transition:transform 380ms var(--spring)}
+.v-burbuja .lang button{transition:transform 380ms var(--spring)}
+.v-burbuja .press:not(.pin){transform:scale(.92)!important;transition:transform 90ms ease-out!important}
+.v-burbuja .tile.press{box-shadow:0 1px 3px rgba(19,76,105,.12)}
+</style>
+<div class="app">
+  <header class="bar">
+    <div class="who"><small>VR Alojamientos</small><h1>Cabañas Costa Norte</h1></div>
+    <div class="lang" role="group" aria-label="Idioma">
+      <button data-l="es" aria-pressed="true">ES</button><button data-l="en" aria-pressed="false">EN</button><button data-l="pt" aria-pressed="false">PT</button>
+    </div>
+  </header>
+  <nav class="chips" id="chips" aria-label="Filtrar mapa"></nav>
+
+<style>
+.mapw{position:relative;display:block;flex:1 1 0;min-height:170px;width:auto;align-self:stretch;margin:2px 16px 10px;border-radius:18px;overflow:hidden;background:var(--sea)}
+.mapw svg.m{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;transform:translate(-50%,-100%);border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;min-width:44px;min-height:44px;justify-content:flex-end;transition:opacity .2s,filter .2s;z-index:1}
+.pin i{display:grid;place-items:center;width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--acc);box-shadow:0 3px 8px rgba(0,0,0,.25);border:2px solid #fff;transition:transform .2s}
+.pin i svg{transform:rotate(45deg);width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2.2}
+.pin.own i{background:#134C69}.pin.own i svg{stroke:#F3BB4A}
+.pin.home i{background:var(--gold);width:40px;height:40px}.pin.home i svg{stroke:#134C69;width:20px;height:20px}
+.pin b{margin-top:3px;font-size:12px;font-weight:700;background:var(--bg);color:var(--title);padding:1px 6px;border-radius:6px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.15);max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.mapw.sel .pin{opacity:.28;filter:grayscale(.7)}
+.mapw.sel .pin.on{opacity:1;filter:none;z-index:3}
+.pin.on i{background:var(--gold);transform:rotate(-45deg) scale(1.25);box-shadow:0 0 0 6px rgba(243,187,74,.35),0 4px 10px rgba(0,0,0,.3)}
+.pin.on i svg{stroke:#134C69}
+.pin.on b{background:var(--title);color:var(--bg)}
+.hint{position:absolute;left:10px;top:10px;max-width:calc(100% - 20px);font-size:13px;background:var(--bg);color:var(--title);padding:4px 10px;border-radius:99px;font-weight:700;opacity:.92;transition:opacity .2s;z-index:2;pointer-events:none}
+.note{position:absolute;right:10px;top:12px;font-size:11px;color:var(--title);opacity:.7;z-index:2;pointer-events:none}
+.pop{position:absolute;left:10px;right:10px;bottom:10px;background:var(--card);color:#fff;border-radius:14px;padding:10px 10px 10px 14px;display:flex;gap:10px;align-items:center;transform:translateY(150%);transition:transform .25s ease;z-index:4}
+.pop.on{transform:none}
+.pop div{flex:1}.pop b{display:block;color:var(--gold);font-size:17px;line-height:1.15}.pop span{font-size:14px;opacity:.9;display:block}
+.pop em{font-style:normal;font-size:12px;opacity:.75;display:block;margin-top:2px}
+.pop a{flex:none;min-height:44px;display:grid;place-items:center;padding:0 14px;border-radius:10px;background:var(--gold);color:#134C69;font-weight:700;text-decoration:none;font-size:15px}
+@media (max-height:640px){.pin b{display:none}.pin.on b{display:block}.hint{display:none}.who small{display:none}.tile{font-size:14px}}
+.mapw{touch-action:manipulation}
+
+.mapw.grab{cursor:grabbing}
+.mapw svg .waves{animation:sea 6s linear infinite}
+@keyframes sea{to{transform:translateX(-40px)}}
+.mapw svg .foam{stroke-dasharray:6 10;animation:foam 3s linear infinite}
+@keyframes foam{to{stroke-dashoffset:-32}}
+.pin::after{content:"";position:absolute;bottom:-3px;left:50%;width:18px;height:6px;margin-left:-9px;border-radius:50%;background:rgba(10,30,42,.28);filter:blur(1.5px);z-index:-1}
+.pin.home::after{width:24px;margin-left:-12px}
+.pin{transition:opacity .2s,filter .2s,transform 120ms var(--ease)}
+.pin.press{transform:translate(-50%,-100%) scale(.9)}
+.pin.drop i{animation:drop .5s var(--spring) both;animation-delay:var(--d,0ms)}
+@keyframes drop{0%{transform:rotate(-45deg) translate(18px,-18px);opacity:0}100%{transform:rotate(-45deg);opacity:1}}
+.pin.on i{animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:rotate(-45deg) scale(1.25) translate(0,0)}50%{transform:rotate(-45deg) scale(1.25) translate(3px,-3px)}}
+.pin.on::before{content:"";position:absolute;bottom:-6px;left:50%;width:44px;height:16px;margin-left:-22px;border-radius:50%;border:2px solid var(--gold);animation:ring 1.4s ease-out infinite;pointer-events:none}
+@keyframes ring{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.3);opacity:0}}
+.mctl{position:absolute;right:8px;top:8px;display:flex;gap:6px;z-index:3}
+.v-lab .note,.note{right:auto;left:12px;top:auto;bottom:8px}
+.mctl button{width:40px;height:40px;border-radius:12px;border:0;background:var(--bg);color:var(--title);font-size:22px;font-weight:700;cursor:pointer;display:grid;place-items:center;box-shadow:0 3px 0 var(--edge),0 5px 10px rgba(0,0,0,.18);transition:transform 120ms var(--ease),box-shadow 120ms var(--ease)}
+.mctl button svg{width:20px;height:20px;stroke:var(--acc);fill:none;stroke-width:2.2}
+.mctl button.press{transform:translateY(2px);box-shadow:0 1px 0 var(--edge),0 2px 4px rgba(0,0,0,.15)}
+.v-actual .mctl button{box-shadow:0 1px 4px rgba(0,0,0,.2)}
+
+</style>
+  <div class="mapw" id="mapw">
+    <svg class="m" id="msvg" aria-hidden="true"></svg>
+    <span class="hint" id="hint"></span>
+    <span class="note" id="mnote"></span>
+    <div id="pins"></div>
+    <div class="pop" id="pop" aria-live="polite"><div><b id="popT"></b><span id="popD"></span><em id="popE"></em></div><a id="popA" href="#"></a></div>
+  </div>
+
+<style>
+.dock{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 16px 8px}
+.tile{border:0;border-radius:16px;background:var(--soft);color:var(--title);min-height:clamp(52px,8.5dvh,80px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;padding:6px;text-align:center;line-height:1.1}
+.tile svg{width:26px;height:26px;stroke:var(--acc);fill:none;stroke-width:2}
+.tile.ws{background:var(--card);color:#fff}.tile.ws svg{stroke:var(--gold)}
+.tile:active{transform:scale(.97)}
+.more{flex:none;margin:0 16px 10px;min-height:40px!important;border:1.5px dashed var(--acc);background:none;border-radius:14px;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--title);font-weight:700;cursor:pointer}
+.more svg{width:20px;height:20px;stroke:var(--gold);fill:none;stroke-width:2.2}
+</style>
+  <nav class="dock" id="dock" aria-label="Secciones"></nav>
+  <button class="more" id="more"></button>
+</div>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgba(10,30,42,.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:8}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;max-height:88dvh;background:var(--bg);border-radius:22px 22px 0 0;border-top:5px solid var(--gold);padding:8px 18px calc(16px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;z-index:9}
+.sheet.on{transform:none}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 10px}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.sh h2{font-size:26px}
+.sh button{border:0;background:var(--soft);color:var(--title);width:44px;height:44px;border-radius:50%;font-size:22px;cursor:pointer;flex:none}
+.sb{overflow-y:auto;-webkit-user-select:text;user-select:text;padding-bottom:4px}
+.rows{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rows li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start;background:var(--soft);border-radius:14px;padding:10px 12px}
+.rows li svg{width:24px;height:24px;stroke:var(--acc);fill:none;stroke-width:2;margin-top:2px}
+.rows b{display:block;color:var(--title)}
+.rows span{font-size:15px}
+.times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.times div{background:var(--card);color:#fff;border-radius:14px;padding:10px 12px}
+.times small{display:block;font-size:13px;opacity:.85}.times strong{font-size:26px;color:var(--gold);white-space:nowrap}
+.cta{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;background:var(--gold);color:#134C69;font-weight:700;text-decoration:none;margin-top:12px;font-size:17px;border:0;width:100%;cursor:pointer}
+.small{font-size:13px;opacity:.85;margin:8px 0 0}
+.intro{margin:0 0 12px;font-size:16px}
+.nota{background:#FFF6E3;border-left:4px solid var(--gold);border-radius:12px;padding:10px 12px;margin:0 0 12px;display:grid;gap:10px}
+.nota>div{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px}.nota svg{width:22px;height:22px;stroke:#B8862A;fill:none;stroke-width:2}
+.nota p{margin:0;font-size:15px}.nota b{display:block;color:var(--title)}
+.wifi{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:6px 10px;align-items:center;background:var(--soft);border-radius:14px;padding:10px 12px;margin:0 0 12px}
+.wifi>svg{grid-row:span 2;width:24px;height:24px;stroke:var(--acc);fill:none;stroke-width:2}
+.wifi>div:nth-of-type(2){grid-column:2}
+.wifi small{display:block;font-size:13px;opacity:.75}.wifi b{color:var(--title);font-size:17px;overflow-wrap:anywhere}
+.wifi button{border:0;border-radius:10px;min-height:40px;padding:0 14px;font-weight:700;background:linear-gradient(180deg,#2a5a78,#134C69);color:#fff;box-shadow:0 3px 0 #0b2e40;cursor:pointer}
+.pick{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin:0 0 12px}
+.pick button{border:1.5px solid var(--line);background:var(--bg);color:var(--title);min-width:0;padding:0;min-height:44px;border-radius:12px;font-weight:700;cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#134C69}
+.grp{background:var(--soft);border-radius:14px;margin-bottom:8px;overflow:hidden}
+.grp>summary{list-style:none;display:grid;grid-template-columns:34px minmax(0,1fr) 22px;gap:10px;align-items:center;padding:12px;cursor:pointer;min-height:56px}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary svg{width:24px;height:24px;stroke:var(--acc);fill:none;stroke-width:2}
+.grp>summary b{display:block;color:var(--title);font-size:17px}
+.grp>summary span{display:block;font-size:14px}
+.grp>summary i{font-style:normal;color:var(--acc);font-size:20px;transition:transform .2s;text-align:center}
+.grp[open]>summary i{transform:rotate(45deg)}
+.grp ul{margin:0;padding:0 14px 12px 56px;font-size:15px}
+.grp li{margin:3px 0}
+.grp .no{color:#B4513A}
+
+.media{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.media a{position:relative;display:block;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--card);text-decoration:none;color:#fff}
+.media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.media .ph{position:absolute;inset:0;display:grid;place-items:center}
+.media .ph svg{width:40px;height:40px;stroke:var(--gold);fill:none;stroke-width:1.8}
+.media .cap{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 8px;background:linear-gradient(transparent,rgba(10,30,42,.85));font-weight:700;font-size:14px}
+.chk label{display:flex;gap:12px;align-items:center;min-height:46px;border-bottom:1px solid var(--line);cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:#0C7990;flex:none}
+.chk input:checked+span{text-decoration:line-through;opacity:.6}
+.prog{height:8px;background:var(--soft);border-radius:9px;overflow:hidden;margin-bottom:6px}.prog i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.city{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.city button{border:2px solid var(--line);background:var(--bg);border-radius:16px;min-height:86px;cursor:pointer;color:var(--title);font-weight:700;font-size:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.city button small{font-weight:400;font-size:13px;color:var(--fg)}
+.city button[aria-pressed=true]{border-color:var(--gold);background:var(--soft);box-shadow:inset 0 0 0 2px var(--gold)}
+</style>
+<style>
+.lb{position:fixed;inset:0;z-index:50;background:rgba(8,22,31,.94);display:none;flex-direction:column;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:70dvh;object-fit:contain;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.lb p{color:#fff;font-weight:700;font-size:18px;margin:14px 0 12px;text-align:center}
+.lb .nav{display:flex;gap:10px}
+.lb button{border:0;border-radius:14px;min-width:56px;min-height:48px;font-size:22px;font-weight:700;background:linear-gradient(180deg,#ffd987,#F3BB4A);color:#134C69;box-shadow:0 4px 0 #b8862a;cursor:pointer;transition:transform 120ms}
+.lb button.press{transform:translateY(3px);box-shadow:0 1px 0 #b8862a}
+.lb button.x{background:linear-gradient(180deg,#2a5a78,#134C69);color:#fff;box-shadow:0 4px 0 #0b2e40}
+</style>
+<div class="lb" id="lb" role="dialog" aria-modal="true"><img id="lbI" alt=""><p id="lbT"></p><div class="nav"><button id="lbP" aria-label="Anterior">‹</button><button class="x" id="lbX" aria-label="Cerrar">✕</button><button id="lbN" aria-label="Siguiente">›</button></div></div>
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div class="grab"></div>
+  <div class="sh"><h2 id="shT"></h2><button id="shX" aria-label="Cerrar">×</button></div>
+  <div class="sb" id="shB"></div>
+</section>
+
+<script>
+{
+/* =============== CONFIGURACIÓN (editar aquí) =============== */
+const P = {
+  whatsapp: "56998392383",            /* WhatsApp oficial VR (+56 9 9839 2383) */
+  checkin: "16:00", checkout: "12:00",
+  personalHasta: "16:00",
+  mapsCabanas: "Los Arrayanes 1065, Algarrobo",
+  web: { /* página de VR filtrada por ciudad: pegar aquí los links exactos */
+    algarrobo: "https://www.vr-alojamientos.com/es/",
+    santiago:  "https://www.vr-alojamientos.com/es/"
+  }
+};
+/* Fotos y videos: pega el link (Google Drive, YouTube). "img": link directo a una foto (opcional) */
+const MEDIA = [
+  {k:"foto", t:{es:"Quincho y parrillas",en:"BBQ area",pt:"Churrasqueiras"}, url:"", img:"fotos/quincho.jpg"},
+  {k:"foto", t:{es:"La tinaja",en:"The hot tub",pt:"O ofurô"}, url:"", img:"fotos/tinaja.jpg"},
+  {k:"foto", t:{es:"Terraza cerrada con termopanel",en:"Glassed-in terrace",pt:"Terraço envidraçado"}, url:"", img:"fotos/terraza.jpg"},
+  {k:"foto", t:{es:"Dormitorio principal",en:"Main bedroom",pt:"Quarto principal"}, url:"", img:"fotos/matrimonial.jpg"},
+  {k:"foto", t:{es:"Dormitorio con camarote",en:"Bunk bed room",pt:"Quarto com beliche"}, url:"", img:"fotos/camarote.jpg"},
+  {k:"foto", t:{es:"Cocina y comedor",en:"Kitchen and dining",pt:"Cozinha e copa"}, url:"", img:"fotos/cocina.jpg"},
+  {k:"foto", t:{es:"Las cabañas",en:"The cabins",pt:"As cabanas"}, url:"", img:"fotos/cabanas.jpg"},
+  {k:"foto", t:{es:"Playa El Canelo",en:"El Canelo beach",pt:"Praia El Canelo"}, url:"", img:"fotos/playa.jpg"}
+];
+/* Mapa: coordenadas reales (Google Maps). id = place_id de Google para abrir la ficha exacta */
+const HOME = {lat:-33.37123, lng:-71.68108};
+const CAT = {
+  super:{i:"cart", n:{es:"Market",en:"Market",pt:"Mercado"}},
+  playa:{i:"wave", n:{es:"Playa",en:"Beach",pt:"Praia"}},
+  comer:{i:"food", n:{es:"Restaurante",en:"Food",pt:"Restaurante"}}
+};
+/* 2 o 3 sugerencias por categoría. Sin lat/lng = pendiente: no aparece en el mapa hasta completar */
+const PINS = [
+  {c:"super", lat:null, lng:null, id:"", q:"Supermercado Pocas Pecas, Bahía Mansa 777, Algarrobo", n:"Pocas Pecas", d:{es:"Supermercado cercano, en Bahía Mansa",en:"Nearby supermarket on Bahía Mansa",pt:"Mercado próximo, na Bahía Mansa"}},
+  {c:"super", lat:null, lng:null, id:"", q:"Supermercado El Bosque Algarrobo", n:"El Bosque", d:{es:"Supermercado cercano a las cabañas",en:"Supermarket near the cabins",pt:"Mercado perto das cabanas"}},
+  {c:"super", lat:-33.36932, lng:-71.66936, id:"ChIJAZn4jV8RYpYRxcGexrNw3g8", q:"Express de Lider Algarrobo", n:"Líder Express", d:{es:"Supermercado grande · todos los días 8:00 a 21:00",en:"Large supermarket · daily 8am to 9pm",pt:"Supermercado grande · todos os dias 8h às 21h"}},
+  {c:"playa", lat:-33.36790, lng:-71.68868, id:"ChIJTbh41WsRYpYRW7sN4yMnDyM", q:"Playa El Canelo Algarrobo", n:"El Canelo", d:{es:"La más cercana: 4 cuadras por calle El Canelo",en:"The closest: 4 blocks down El Canelo street",pt:"A mais próxima: 4 quadras pela rua El Canelo"}},
+  {c:"playa", lat:-33.36628, lng:-71.68708, id:"ChIJ4UISMDYRYpYRlWMCeDpXU58", q:"Playa El Canelillo Algarrobo", n:"El Canelillo", d:{es:"Arena blanca, por un sendero entre pinos",en:"White sand, down a path through the pines",pt:"Areia branca, por uma trilha entre pinheiros"}},
+  {c:"playa", lat:-33.36074, lng:-71.66570, id:"ChIJT8oBv9gTYpYRb0GISzkW-sY", q:"Playa Las Cadenas Algarrobo", n:"Las Cadenas", d:{es:"Playa del centro, ideal para caminar",en:"Town beach, great for walks",pt:"Praia do centro, ótima para caminhar"}},
+  {c:"comer", lat:-33.36566, lng:-71.67326, id:"ChIJ4Y4z1GYRYpYRnYUcgFzYe14", q:"Macerado Algarrobo", n:"Macerado", d:{es:"Cocina costera: caldillo de congrio, pescado frito. Conviene reservar",en:"Coastal cooking: conger stew, fried fish. Booking advised",pt:"Cozinha costeira: caldillo de congro, peixe frito. Melhor reservar"}},
+  {c:"comer", lat:-33.36062, lng:-71.67074, id:"ChIJm14jnzERYpYRoFKGDJl0bJ4", q:"La Primitiva Algarrobo", n:"La Primitiva", d:{es:"Frente al mar, con terraza",en:"Seafront, with terrace",pt:"De frente para o mar, com terraço"}},
+  {c:"comer", lat:-33.37088, lng:-71.66341, id:"ChIJ2wy3KQATYpYR3iOfh6o_fNA", q:"Tierra azul Algarrobo", n:"Tierra Azul", d:{es:"Mariscos caseros, solo almuerzo",en:"Homemade seafood, lunch only",pt:"Frutos do mar caseiros, só almoço"}}
+];
+/* Lugares que conocemos y no salen en Google: se muestran siempre, con estrella dorada.
+   Para agregar uno: {lat:-33.37, lng:-71.68, n:"Nombre", d:{es:"...",en:"...",pt:"..."}, q:"texto para Google Maps"} */
+const PROPIOS = [];
+const T3=(es,en,pt)=>({es,en,pt});
+/* Wi-Fi (igual en las 8 cabañas) */
+const WIFI = {red:"VR Costa Norte", clave:"VRalgarrobo26"};
+/* Detalles por cabaña: a = se muestra también en Llegada */
+const NOTAS = {
+  3:[{i:"drop",a:0,t:T3("Agua caliente invertida","Hot and cold are swapped","Água quente invertida"),d:T3("En esta cabaña las llaves del agua están invertidas: la caliente está donde normalmente va la fría, y la fría donde va la caliente. Pruébala con cuidado antes de ducharte.","In this cabin the taps are swapped: hot is where cold usually is, and cold is where hot usually is. Test the water carefully before showering.","Nesta cabana as torneiras estão invertidas: a quente fica onde normalmente fica a fria, e a fria onde fica a quente. Teste a água com cuidado antes do banho.")}],
+  6:[{i:"drop",a:0,t:T3("Agua caliente invertida","Hot and cold are swapped","Água quente invertida"),d:T3("En esta cabaña las llaves del agua están invertidas: la caliente está donde normalmente va la fría, y la fría donde va la caliente. Pruébala con cuidado antes de ducharte.","In this cabin the taps are swapped: hot is where cold usually is, and cold is where hot usually is. Test the water carefully before showering.","Nesta cabana as torneiras estão invertidas: a quente fica onde normalmente fica a fria, e a fria onde fica a quente. Teste a água com cuidado antes do banho.")}],
+  7:[{i:"car",a:1,t:T3("Portón compartido con la cabaña 8","Gate shared with cabin 8","Portão compartilhado com a cabana 8"),d:T3("Las cabañas 7 y 8 entran por el mismo portón. Tu auto (cabaña 7) va debajo de las cabañas. El de la cabaña 8 va pegado a la reja, al costado de la cabaña 8, para que nadie le tape la salida al otro.","Cabins 7 and 8 use the same gate. Your car (cabin 7) goes under the cabins. Cabin 8's car goes next to the fence, beside cabin 8, so nobody blocks the other.","As cabanas 7 e 8 entram pelo mesmo portão. Seu carro (cabana 7) fica embaixo das cabanas. O da cabana 8 fica junto à cerca, ao lado da cabana 8, para ninguém bloquear a saída do outro.")}],
+  8:[{i:"car",a:1,t:T3("Portón compartido con la cabaña 7","Gate shared with cabin 7","Portão compartilhado com a cabana 7"),d:T3("Las cabañas 7 y 8 entran por el mismo portón. Tu auto (cabaña 8) va pegado a la reja, al costado de tu cabaña. Debajo de las cabañas estaciona la 7: deja ese paso libre para que pueda entrar y salir.","Cabins 7 and 8 use the same gate. Your car (cabin 8) goes next to the fence, beside your cabin. Cabin 7 parks under the cabins: keep that way clear so they can get in and out.","As cabanas 7 e 8 entram pelo mesmo portão. Seu carro (cabana 8) fica junto à cerca, ao lado da sua cabana. Embaixo das cabanas estaciona a 7: deixe essa passagem livre.")}]
+};
+/* Fotos de llegada: generales y por cabaña (portón, estacionamiento, entrada). Sin foto = no aparece */
+const ARR_GEN=[{img:"fotos/puerta.jpg",t:T3("Puerta peatonal (1065) y su teclado","Pedestrian gate (1065) and keypad","Portão de pedestres (1065) e teclado")},
+  {img:"fotos/teclado.jpg",t:T3("Teclado: 4 dígitos y luego #","Keypad: 4 digits, then #","Teclado: 4 dígitos e depois #")}];
+const PORTON=n=>({img:`fotos/p${n}.jpg`,t:T3(`Portón cabaña ${n}`,`Cabin ${n} car gate`,`Portão da cabana ${n}`)});
+const ENTRADA=n=>({img:`fotos/e${n}.jpg`,t:T3(`Entrada cabaña ${n}`,`Cabin ${n} entrance`,`Entrada da cabana ${n}`)});
+const P78={img:"fotos/p78.jpg",t:T3("Portón cabañas 7 y 8 (desde la calle)","Gate for cabins 7 & 8 (from the street)","Portão das cabanas 7 e 8 (da rua)")};
+const ARR_CAB={1:[PORTON(1),ENTRADA(1)],2:[PORTON(2),ENTRADA(2)],3:[PORTON(3)],4:[PORTON(4)],5:[PORTON(5),ENTRADA(5)],6:[PORTON(6),ENTRADA(6)],
+  7:[P78,{img:"fotos/est7.jpg",t:T3("Estacionamiento 7: debajo de las cabañas","Cabin 7 parking: under the cabins","Vaga da 7: embaixo das cabanas")},ENTRADA(7)],
+  8:[P78,{img:"fotos/est8.jpg",t:T3("Estacionamiento 8: pegado a la reja","Cabin 8 parking: next to the fence","Vaga da 8: junto à cerca")},ENTRADA(8)]};
+const arrPics=()=>[...ARR_GEN,...(cab?ARR_CAB[cab]:[])];
+const TIN_PICS=[{img:"fotos/tinajasAB.jpg",t:T3("Tinajas A y B, entre las cabañas 4 y 7","Hot tubs A and B, between cabins 4 and 7","Ofurôs A e B, entre as cabanas 4 e 7")}];
+/* Cada cabaña: fila, dónde estaciona y si trae tinaja incluida */
+const CAB = {
+ 1:{f:"front",p:"under",g:"front",t:1}, 2:{f:"front",p:"under",g:"front",t:1}, 3:{f:"back",p:"left",g:"side3",t:1}, 4:{f:"back",p:"left",g:"palm",t:0},
+ 5:{f:"front",p:"under",g:"front",t:0}, 6:{f:"front",p:"under",g:"front",t:0}, 7:{f:"back",p:"under78",g:"g78",t:0}, 8:{f:"back",p:"left8",g:"g78",t:0}
+};
+
+const ICON = {
+  home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  wave:'<path d="M2 14c3 0 3-3 6-3s3 3 6 3 3-3 6-3M2 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3"/>',
+  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  cart:'<path d="M3 4h2l2.5 11h11L21 8H6.5"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
+  food:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 3-3 6s1 3 3 3v9"/>',
+  plus:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>',
+  in:'<path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M14 16l4-4-4-4M18 12H8"/>',
+  out:'<path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5M9 16l-4-4 4-4M5 12h10"/>',
+  play:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',
+  chat:'<path d="M4 20l1.5-4A8 8 0 1 1 9 19.5z"/><path d="M9 10h6M9 13h4"/>',
+  map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  user:'<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M17 11a2.5 2.5 0 1 0 0-5M21 20a5 5 0 0 0-4-5"/>',
+  card:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
+  fire:'<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 1 1 2 2 3 2 0-2-1-4 0-6z"/>',
+  moon:'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  car:'<path d="M5 16V11l2-5h10l2 5v5M3 16h18v3H3zM7 19v1M17 19v1M5 11h14"/>',
+  pot:'<path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 10h20M9 6c0-1 1-1 1-2M14 6c0-1 1-1 1-2"/>',
+  bed:'<path d="M3 18V7M3 13h18v5M21 18v-5a3 3 0 0 0-3-3h-7v3M7 11a1.5 1.5 0 1 0 0-.01"/>',
+  bath:'<path d="M4 12h16v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM6 12V5a2 2 0 0 1 4 0M7 20l-1 2M17 20l1 2"/>',
+  tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
+  tub:'<path d="M3 11h18l-2 8a2 2 0 0 1-2 1H7a2 2 0 0 1-2-1zM8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/>',
+  grill:'<path d="M4 9h16a8 8 0 0 1-16 0zM8 17l-2 4M16 17l2 4M9 5c0-1 1-1 1-2M14 5c0-1 1-1 1-2"/>',
+  rules:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
+  drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+  wifi:'<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/>',
+  star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  pinm:'<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>'
+};
+const ic = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+const maps = (q,id) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q) + (id ? "&query_place_id=" + id : "");
+const wa = m => "https://wa.me/" + P.whatsapp + (m ? "?text=" + encodeURIComponent(m) : "");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* Proyección: el mapa se encuadra solo en la cabaña + los puntos de la categoría elegida */
+let V={w:-71.692,e:-71.660,n:-33.358,s:-33.378}, MW=400, MH=300;
+const X = lng => (lng-V.w)/(V.e-V.w)*MW, Y = lat => (V.n-lat)/(V.n-V.s)*MH;
+function fit(){
+  const r=$("mapw").getBoundingClientRect(); MW=Math.max(200,r.width||0); MH=Math.max(150,r.height||0);
+  const ps=[HOME,PINS.find(p=>p.n==="El Canelo"),...visible().filter(p=>p.lat!=null)].filter(Boolean), k=0.835;  /* siempre se ve la costa */
+  let n=Math.max(...ps.map(p=>p.lat)), s=Math.min(...ps.map(p=>p.lat)), e=Math.max(...ps.map(p=>p.lng)), w=Math.min(...ps.map(p=>p.lng));
+  let cy=(n+s)/2, cx=(e+w)/2, dy=Math.max(n-s,0.012), dx=Math.max((e-w)*k,0.012);
+  dy*=2.0; dx*=1.75;                                   /* margen para etiquetas y la tarjeta */
+  if(dx/dy > MW/MH) dy=dx*MH/MW; else dx=dy*MW/MH;
+  cy += dy*0.03;                                        /* deja aire abajo para la tarjeta */
+  V0={n:cy+dy/2, s:cy-dy/2, w:cx-dx/k/2, e:cx+dx/k/2}; view();
+}
+/* Cámara: arrastrar, pellizcar y zoom con botones sobre el encuadre base V0 */
+let V0={...V}, cam={z:1,ox:0,oy:0}, dropNext=true;
+function view(){
+  const hx=(V0.e-V0.w)/2/cam.z, hy=(V0.n-V0.s)/2/cam.z, lim=(V0.e-V0.w)*.9, limY=(V0.n-V0.s)*.9;
+  cam.ox=Math.max(-lim,Math.min(lim,cam.ox)); cam.oy=Math.max(-limY,Math.min(limY,cam.oy));
+  const cx=(V0.e+V0.w)/2+cam.ox, cy=(V0.n+V0.s)/2+cam.oy;
+  V={n:cy+hy,s:cy-hy,w:cx-hx,e:cx+hx};
+}
+function zoomAt(f,px,py){
+  const r=$("mapw").getBoundingClientRect(); px=px??r.width/2; py=py??r.height/2;
+  const lng=V.w+(px/MW)*(V.e-V.w), lat=V.n-(py/MH)*(V.n-V.s);
+  cam.z=Math.max(.7,Math.min(4,cam.z*f)); view();
+  const lng2=V.w+(px/MW)*(V.e-V.w), lat2=V.n-(py/MH)*(V.n-V.s);
+  cam.ox+=lng-lng2; cam.oy+=lat-lat2; view(); drawMap(); drawPins();
+}
+const COAST = [[-33.3668,-71.6950],[-33.3672,-71.6915],[-33.3681,-71.6890],[-33.3669,-71.6878],[-33.3660,-71.6868],[-33.3648,-71.6845],[-33.3630,-71.6820],[-33.3610,-71.6800],[-33.3595,-71.6782],[-33.3605,-71.6760],[-33.3620,-71.6730],[-33.3612,-71.6705],[-33.3606,-71.6675],[-33.3595,-71.6640],[-33.3578,-71.6612],[-33.3560,-71.6585],[-33.3540,-71.6550]];
+const ROADS = [
+  [[-33.3700,-71.6950],[-33.3690,-71.6880],[-33.3700,-71.6800],[-33.3693,-71.6750],[-33.3680,-71.6700],[-33.3650,-71.6650],[-33.3610,-71.6600],[-33.3580,-71.6550]],
+  [[-33.3712,-71.6811],[-33.3685,-71.6850],[-33.3668,-71.6878]],
+  [[-33.3780,-71.6740],[-33.3693,-71.6750]]
+];
+/* Camino a pie desde la cabaña hasta las playas (aproximado, por calle El Canelo) */
+const WALK=[[-33.37123,-71.68108],[-33.3700,-71.6830],[-33.3685,-71.6850],[-33.36790,-71.68868]];
+const WALK2=[[-33.3685,-71.6850],[-33.3672,-71.6862],[-33.36628,-71.68708]];
+function walk(){
+  const d=a=>"M"+a.map(([la,ln])=>X(ln).toFixed(1)+" "+Y(la).toFixed(1)).join(" L");
+  const m=[-33.3693,-71.6870], L=T[lang];
+  return `<path d="${d(WALK)}" fill="none" stroke="#F3BB4A" stroke-width="4" stroke-dasharray="1 8" stroke-linecap="round"/>
+   <path d="${d(WALK2)}" fill="none" stroke="#F3BB4A" stroke-width="4" stroke-dasharray="1 8" stroke-linecap="round"/>
+   <g transform="translate(${X(m[1]).toFixed(1)} ${Y(m[0]).toFixed(1)})"><rect x="${-(L.walk.length*3.3+7)}" y="26" width="${L.walk.length*6.6+14}" height="22" rx="11" fill="#134C69"/><text x="${-(L.walk.length*3.3)}" y="41" font-size="12" font-weight="700" fill="#F3BB4A" font-family="Calibri,Carlito,sans-serif">${esc(L.walk)}</text></g>`;
+}
+function drawMap(){
+  const pts = a => a.map(([la,ln])=>X(ln).toFixed(1)+" "+Y(la).toFixed(1)).join(" L");
+  const land = "M"+pts([[-33.3668,-71.80],...COAST,[-33.30,-71.60],[-33.50,-71.60],[-33.50,-71.80]])+" Z";
+  const isl = [X(-71.6795),Y(-33.3577)];
+  $("msvg").setAttribute("viewBox",`0 0 ${MW} ${MH}`);
+  $("msvg").innerHTML = `<defs><pattern id="wv" width="40" height="14" patternUnits="userSpaceOnUse"><path d="M0 7 Q10 2 20 7 T40 7" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.3"/></pattern></defs>
+   <defs><radialGradient id="seaG" cx="20%" cy="30%" r="90%"><stop offset="0" stop-color="#8fd0e0" stop-opacity=".55"/><stop offset="1" stop-color="#0C7990" stop-opacity=".25"/></radialGradient>
+   <linearGradient id="landG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--land)"/><stop offset="1" style="stop-color:var(--land2)"/></linearGradient>
+   <filter id="cliff" x="-10%" y="-10%" width="130%" height="130%"><feDropShadow dx="-3" dy="5" stdDeviation="3" flood-color="#0a3445" flood-opacity=".35"/></filter>
+   <filter id="tsh"><feDropShadow dx="2" dy="3" stdDeviation="1.5" flood-color="#1d3a22" flood-opacity=".35"/></filter></defs>
+   <rect width="${MW}" height="${MH}" fill="url(#seaG)"/>
+   <rect class="waves" x="0" y="0" width="${MW+80}" height="${MH}" fill="url(#wv)"/>
+   <path d="${land}" fill="#0a3445" fill-opacity=".22" transform="translate(-3 6)"/><path d="${land}" fill="url(#landG)" class="landp"/>
+   <path d="M${pts(COAST)}" fill="none" stroke="#F3BB4A" stroke-width="7" stroke-opacity=".5" stroke-linejoin="round"/>
+   <path class="foam" d="M${pts(COAST)}" fill="none" stroke="#fff" stroke-width="2" stroke-opacity=".85" stroke-linecap="round" transform="translate(-4 -3)"/>
+   ${ROADS.map(r=>`<path d="M${pts(r)}" fill="none" stroke="#000" stroke-opacity=".08" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M${pts(r)}" fill="none" style="stroke:var(--road)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`).join("")}
+   <g>${[[-33.3655,-71.6895,14],[-33.3700,-71.6870,10],[-33.3740,-71.6900,16],[-33.3760,-71.6780,13],[-33.3720,-71.6700,11],[-33.3750,-71.6620,15],[-33.3688,-71.6835,8],[-33.3728,-71.6815,9]].map(([a,b,r])=>{const k=Math.sqrt(cam.z);return `<circle cx="${X(b)+2}" cy="${Y(a)+3}" r="${r*k}" fill="#1d3a22" fill-opacity=".25"/><circle cx="${X(b)}" cy="${Y(a)}" r="${r*k}" fill="#6fa47a"/><circle cx="${X(b)-r*k*.3}" cy="${Y(a)-r*k*.3}" r="${r*k*.55}" fill="#9cc79f"/>`}).join("")}</g>
+   <ellipse cx="${isl[0]}" cy="${isl[1]}" rx="${9*cam.z}" ry="${5*cam.z}" fill="url(#landG)" stroke="#fff" stroke-opacity=".7"/>
+   ${walk()}`;
+}
+
+const T = {
+ es:{walk:"7 min a pie", hint:"Toca un punto para ver cómo llegar", note:"mapa aproximado", ir:"Abrir", irHome:"Cómo llegar", all:"Todo", tapAgain:"Toca otra vez el punto para abrirlo en Google Maps", fromGoogle:"Lugares destacados en Google Maps",
+  tiles:{in:"Llegada",stay:"Tu cabaña",media:"Fotos",out:"Salida",tinaja:"Tinaja",ws:"WhatsApp"},
+  more:"Conoce más alojamientos VR",
+  in:"Check-in", out:"Check-out", desde:"desde las", hasta:"hasta las",
+  wifiRed:"Wi-Fi · red", wifiClave:"Wi-Fi · clave", copiar:"Copiar", copiado:"Copiado",
+  yourCab:"¿Cuál es tu cabaña?", homeN:"Cabañas Costa Norte", homeD:"Tu alojamiento",
+  arr:c=>[["chat","Avísanos tu hora de llegada","Por WhatsApp, idealmente el día anterior."],["pinm","Puerta peatonal","Es la puerta verde con el número 1065, al medio de la fila de adelante (entre las cabañas 2 y 5). A su derecha está el teclado: marca la clave de 4 dígitos que te enviamos y termina siempre con la tecla # (numeral: la de las dos rayitas cruzadas, no el asterisco *)."],["key","Llaves","Las indicaciones para retirar las llaves te llegan por WhatsApp con el pago completo. El juego trae 4 llaves: con ellas abres la puerta peatonal y el portón de tu auto."],["car","Después, el auto",c?parkTxt("es",c):"Con las llaves en la mano, vuelve por el auto y entra por el portón de tu cabaña. 1 auto por cabaña."],["clock","Personal en el lugar","Nuestro equipo está en las cabañas hasta las "+P.personalHasta+". Si algo falla al llegar, escríbenos: LLEGUÉ - CABAÑA y tu número."]],
+  rows:{front:"Fila de adelante, hacia la calle.",back:"Fila de atrás, mirando al bosque."},
+  park:{under78:"Estacionas debajo de las cabañas 7 y 8",under:"Estacionas debajo de la cabaña",left:"Estacionas al lado izquierdo de la cabaña",left8:"Estacionas pegado a la reja, al costado de la cabaña 8, para dejar libre el paso del auto de la 7, que va debajo de las cabañas"},
+  gate:{front:"entrando por el portón frente a tu cabaña.",side3:"entrando por el portón del costado, por calle El Canelo.",palm:"entrando por el portón del muro lateral, entre las palmeras.",g78:"entrando por el portón compartido de las cabañas 7 y 8, en el costado opuesto."},
+  intro:"Cabañas de dos pisos en medio del bosque, a 4 cuadras de playa El Canelo (unos 7 minutos a pie). Cocina abierta, living con sillón y una terraza cerrada para disfrutar del entorno. Ojo: están sobre pilotes y tienen dos escaleras altas, no son cómodas para personas con movilidad reducida ni niños muy pequeños.",
+  groups:[
+   ["pot","Cocina","Cocina a gas, refri, microondas y tetera",["Vajilla y cubiertos","Ollas y sartenes","Utensilios de cocina básicos","Refrigerador","Microondas","Tetera para la cocina"],["Horno","Hervidor eléctrico","Juguera"]],
+   ["bed","Dormitorios","2 dormitorios para 4 personas",["Sábanas y frazadas incluidas","Calefacción eléctrica","Las toallas no están incluidas, por lo que te recomendamos considerar traer las tuyas"],[]],
+   ["bath","Baño","1 baño con ducha de agua caliente",["Calefón a gas automático","Secador de pelo","Si el agua sale fría, revisa si la cocina enciende: si no, avísanos (es el gas)"],[]],
+   ["tv","Living y TV","Smart TV en el living y en el dormitorio",["Sin TV cable: canales abiertos por YouTube","Para streaming usa tu propia cuenta"],[]],
+   ["sun","Terraza","Terraza cerrada con vista al bosque",["Ideal para el desayuno o la once","Área de fumadores: se puede fumar en la terraza con las ventanas abiertas y los ventanales hacia el living cerrados","No se puede asar en la terraza"],[]],
+   ["grill","Quincho y parrillas","Área de asados común, junto a la cabaña 8",["Libre uso, con luz (interruptor cerca de las asaderas)","Volumen moderado y todo limpio al terminar","Es el único espacio común del complejo, además de las tinajas"],[]],
+   ["rules","Normas","Silencio de 21:00 a 10:00",["Las cabañas son pareadas: cuida el ruido siempre","Sin fiestas ni celebraciones","Sin visitas: solo las personas de la reserva","Sin mascotas","No fumar dentro de la cabaña: solo en la terraza","No asar dentro de la cabaña","1 auto por cabaña"],[]]
+  ],
+  seeMore:"Ver más", notInc:"No incluye",
+  tin:[["tub","Tinaja de agua caliente","Para relajarse al final del día, de 17:00 a 23:00."],["user","Uso exclusivo de tu grupo","La hora que agendas es solo para ti y tu grupo: no se comparte con otros huéspedes."],["clock","Hay que agendarla","Necesita horas de calentado. Pídela por WhatsApp, idealmente el día anterior (mínimo 2 horas antes)."],["card","Valores de arriendo","1 hora $20.000 · 2 horas $30.000 · desde la 3ª hora, $5.000 c/u. Horas seguidas."],["rules","Uso recreativo","Por higiene, no se permite comer dentro de la tinaja."]],
+  tinInc:"Tu cabaña incluye 2 horas promocionales de tinaja, una vez durante la estadía. Para usarlas, solo debes agendarlas con anticipación por WhatsApp.",
+  tinRent:"Puedes arrendar la tinaja por horas. Escríbenos por WhatsApp para coordinar el día y la hora.",
+  tinNone:"Las cabañas 1, 2 y 3 incluyen 2 horas promocionales de tinaja. En las demás cabañas está la opción de arrendarla por horas.",
+  tinCta:"Agendar tinaja por WhatsApp", tinMsg:c=>"Hola, quiero agendar la tinaja"+(c?" (cabaña "+c+")":"")+". ¿Qué horarios tienen disponibles?",
+  mediaP:"Toca una foto para verla en grande.", soon:"Próximamente",
+  outH:"Antes de salir", outP:"Marca cada punto y avísanos al terminar.",
+  co:["Lavar la loza","Basura en bolsas cerradas, a los tachos verdes","Apagar luces y estufas","Cerrar la llave del gas","Cerrar ventanas y puertas","Dejar las 4 llaves en la caja negra de la cabaña","Revisar que no quede nada tuyo"],
+  of:"de", done:"listos", tellOut:"Avisar que salí", msgOut:c=>"Hola, ya hicimos el check-out"+(c?" de la cabaña "+c:"")+". ¡Gracias!",
+  forgot:"Objetos olvidados: los guardamos hasta que tú o alguien autorizado los retire. No hacemos envíos.",
+  wsMsg:"Hola, tengo una consulta sobre mi estadía en las Cabañas Costa Norte.",
+  moreH:"Más alojamientos VR", moreP:"Departamentos y cabañas para tu próximo viaje. Elige dónde:", go:"Ver alojamientos en ", near:"Según tu ubicación", cities:{algarrobo:["Algarrobo","Costa y playa"],santiago:["Santiago","Ciudad"]}},
+ en:{walk:"7 min walk", hint:"Tap a pin for directions", note:"approximate map", ir:"Open", irHome:"Directions", all:"All", tapAgain:"Tap the pin again to open it in Google Maps", fromGoogle:"Places that stand out on Google Maps",
+  tiles:{in:"Arrival",stay:"Your cabin",media:"Photos",out:"Check-out",tinaja:"Hot tub",ws:"WhatsApp"},
+  more:"Discover more VR stays",
+  in:"Check-in", out:"Check-out", desde:"from", hasta:"by",
+  wifiRed:"Wi-Fi · network", wifiClave:"Wi-Fi · password", copiar:"Copy", copiado:"Copied",
+  yourCab:"Which cabin are you in?", homeN:"Cabañas Costa Norte", homeD:"Your stay",
+  arr:c=>[["chat","Tell us your arrival time","On WhatsApp, ideally the day before."],["pinm","Pedestrian gate","It is the green door with the number 1065, in the middle of the front row (between cabins 2 and 5). The keypad is on its right: enter the 4-digit code we sent you and always finish with the # key (the hash sign, not the asterisk *)."],["key","Keys","How to pick up the keys is sent on WhatsApp once payment is complete. The set has 4 keys: they open the pedestrian gate and your car gate."],["car","Then, the car",c?parkTxt("en",c):"With the keys in hand, go back for the car and drive in through your cabin's gate. 1 car per cabin."],["clock","Staff on site","Our team is at the cabins until "+P.personalHasta+". If anything fails on arrival, message us: ARRIVED - CABIN and your number."]],
+  rows:{front:"Front row, facing the street.",back:"Back row, facing the woods."},
+  park:{under78:"You park under cabins 7 and 8",under:"You park under the cabin",left:"You park on the left side of the cabin",left8:"You park next to the fence, beside cabin 8, keeping the way clear for cabin 7's car, which goes under the cabins"},
+  gate:{front:"through the gate in front of your cabin.",side3:"through the side gate on El Canelo street.",palm:"through the side-wall gate, between the palm trees.",g78:"through the gate on the far side (gate 7 & 8)."},
+  intro:"Two-storey cabins in the woods, 4 blocks from El Canelo beach (about a 7-minute walk). Open kitchen, living room with sofa and an enclosed terrace. Note: they stand on stilts with two steep staircases, so they are not comfortable for people with reduced mobility or very young children.",
+  groups:[
+   ["pot","Kitchen","Gas stove, fridge, microwave and kettle",["Dishes and cutlery","Pots and pans","Basic kitchen utensils","Fridge","Microwave","Stovetop kettle"],["Oven","Electric kettle","Blender"]],
+   ["bed","Bedrooms","2 bedrooms for 4 guests",["Sheets and blankets included","Electric heating","Towels are not included, so we kindly recommend bringing your own"],[]],
+   ["bath","Bathroom","1 bathroom with hot shower",["Automatic gas water heater","Hair dryer","If the water runs cold, check the stove lights: if not, tell us (it's the gas)"],[]],
+   ["tv","Living & TV","Smart TV in the living room and bedroom",["No cable: free channels via YouTube","Use your own streaming accounts"],[]],
+   ["sun","Terrace","Enclosed terrace facing the woods",["Great for breakfast","Smoking area: you may smoke on the terrace with the windows open and the glass doors to the living room closed","No grilling on the terrace"],[]],
+   ["grill","BBQ area","Shared grill area next to cabin 8",["Free to use, with lights (switch by the grills)","Keep it quiet and clean up after"],[]],
+   ["rules","House rules","Quiet hours 9 pm to 10 am",["Cabins are semi-detached: keep noise down","No parties","No visitors: only registered guests","No pets","No smoking indoors: only on the terrace","No grilling indoors","1 car per cabin"],[]]
+  ],
+  seeMore:"See more", notInc:"Not included",
+  tin:[["tub","Hot tub","Relax at the end of the day, 5 pm to 11 pm."],["user","Private to your group","Your booked time is only for you and your group: it is never shared with other guests."],["clock","Booking needed","It takes hours to heat. Ask on WhatsApp, ideally the day before (at least 2 hours ahead)."],["card","Rental prices","1 hour $20,000 · 2 hours $30,000 · from the 3rd hour, $5,000 each. Consecutive hours."],["rules","Recreational use","For hygiene reasons, no food inside the tub."]],
+  tinInc:"Your cabin includes 2 promotional hours of hot tub, once per stay. Just book them ahead on WhatsApp.",
+  tinRent:"You can rent the hot tub by the hour. Message us on WhatsApp to arrange the day and time.",
+  tinNone:"Cabins 1, 2 and 3 include 2 promotional hours of hot tub. For the other cabins, the hot tub can be rented by the hour.",
+  tinCta:"Book the hot tub on WhatsApp", tinMsg:c=>"Hi, I'd like to book the hot tub"+(c?" (cabin "+c+")":"")+". What times are available?",
+  mediaP:"Tap a photo to see it full size.", soon:"Coming soon",
+  outH:"Before you leave", outP:"Tick each item and let us know when you're done.",
+  co:["Wash the dishes","Trash in closed bags, to the green bins","Turn off lights and heaters","Close the gas valve","Close windows and doors","Leave the 4 keys in the cabin's black box","Check you haven't left anything"],
+  of:"of", done:"done", tellOut:"Tell host I've left", msgOut:c=>"Hi, we've checked out"+(c?" of cabin "+c:"")+". Thank you!",
+  forgot:"Lost items are kept until you or someone you authorise picks them up. We don't ship items.",
+  wsMsg:"Hi, I have a question about my stay at Cabañas Costa Norte.",
+  moreH:"More VR stays", moreP:"Apartments and cabins for your next trip. Choose where:", go:"See stays in ", near:"Based on your location", cities:{algarrobo:["Algarrobo","Coast & beach"],santiago:["Santiago","City"]}},
+ pt:{walk:"7 min a pé", hint:"Toque num ponto para ver o caminho", note:"mapa aproximado", ir:"Abrir", irHome:"Como chegar", all:"Tudo", tapAgain:"Toque de novo no ponto para abrir no Google Maps", fromGoogle:"Lugares em destaque no Google Maps",
+  tiles:{in:"Chegada",stay:"Sua cabana",media:"Fotos",out:"Saída",tinaja:"Ofurô",ws:"WhatsApp"},
+  more:"Conheça mais hospedagens VR",
+  in:"Check-in", out:"Check-out", desde:"a partir das", hasta:"até as",
+  wifiRed:"Wi-Fi · rede", wifiClave:"Wi-Fi · senha", copiar:"Copiar", copiado:"Copiado",
+  yourCab:"Qual é a sua cabana?", homeN:"Cabañas Costa Norte", homeD:"Sua hospedagem",
+  arr:c=>[["chat","Avise seu horário de chegada","Pelo WhatsApp, de preferência no dia anterior."],["pinm","Portão de pedestres","É a porta verde com o número 1065, no meio da fileira da frente (entre as cabanas 2 e 5). À direita fica o teclado: digite a senha de 4 dígitos que enviamos e termine sempre com a tecla # (cerquilha, o jogo da velha, não o asterisco *)."],["key","Chaves","As instruções para pegar as chaves chegam pelo WhatsApp após o pagamento. O jogo tem 4 chaves: abrem o portão de pedestres e o portão do carro."],["car","Depois, o carro",c?parkTxt("pt",c):"Com as chaves na mão, volte para o carro e entre pelo portão da sua cabana. 1 carro por cabana."],["clock","Equipe no local","Nossa equipe fica nas cabanas até as "+P.personalHasta+". Se algo falhar na chegada, escreva: CHEGUEI - CABANA e o número."]],
+  rows:{front:"Fileira da frente, voltada para a rua.",back:"Fileira de trás, de frente para o bosque."},
+  park:{under78:"Você estaciona embaixo das cabanas 7 e 8",under:"Você estaciona embaixo da cabana",left:"Você estaciona do lado esquerdo da cabana",left8:"Você estaciona junto à cerca, ao lado da cabana 8, deixando livre a passagem do carro da cabana 7, que fica embaixo das cabanas"},
+  gate:{front:"entrando pelo portão em frente à sua cabana.",side3:"entrando pelo portão lateral, na rua El Canelo.",palm:"entrando pelo portão do muro lateral, entre as palmeiras.",g78:"entrando pelo portão do lado oposto (portão 7 e 8)."},
+  intro:"Cabanas de dois andares no meio do bosque, a 4 quadras da praia El Canelo (uns 7 minutos a pé). Cozinha aberta, sala com sofá e terraço fechado. Atenção: ficam sobre pilares e têm duas escadas altas, não são confortáveis para pessoas com mobilidade reduzida nem crianças muito pequenas.",
+  groups:[
+   ["pot","Cozinha","Fogão a gás, geladeira, micro-ondas e chaleira",["Louça e talheres","Panelas e frigideiras","Utensílios básicos","Geladeira","Micro-ondas","Chaleira de fogão"],["Forno","Chaleira elétrica","Liquidificador"]],
+   ["bed","Quartos","2 quartos para 4 pessoas",["Lençóis e cobertores incluídos","Aquecedor elétrico","As toalhas não estão incluídas; recomendamos gentilmente trazer as suas"],[]],
+   ["bath","Banheiro","1 banheiro com chuveiro quente",["Aquecedor a gás automático","Secador de cabelo","Se a água sair fria, veja se o fogão acende: se não, avise (é o gás)"],[]],
+   ["tv","Sala e TV","Smart TV na sala e no quarto",["Sem TV a cabo: canais abertos pelo YouTube","Use sua própria conta de streaming"],[]],
+   ["sun","Terraço","Terraço fechado com vista para o bosque",["Ótimo para o café da manhã","Área de fumantes: é permitido fumar no terraço com as janelas abertas e as portas de vidro para a sala fechadas","Proibido churrasco no terraço"],[]],
+   ["grill","Churrasqueiras","Área comum ao lado da cabana 8",["Uso livre, com luz (interruptor perto das grelhas)","Volume moderado e tudo limpo ao terminar"],[]],
+   ["rules","Regras","Silêncio das 21h às 10h",["Cabanas geminadas: cuidado com o barulho","Sem festas","Sem visitas: só os hóspedes da reserva","Sem animais","Proibido fumar dentro da cabana: só no terraço","Proibido churrasco dentro da cabana","1 carro por cabana"],[]]
+  ],
+  seeMore:"Ver mais", notInc:"Não inclui",
+  tin:[["tub","Ofurô de água quente","Para relaxar no fim do dia, das 17h às 23h."],["user","Uso exclusivo do seu grupo","O horário agendado é só para você e seu grupo: não é compartilhado com outros hóspedes."],["clock","Precisa agendar","Leva horas para aquecer. Peça pelo WhatsApp, de preferência no dia anterior (mínimo 2 horas antes)."],["card","Valores de aluguel","1 hora $20.000 · 2 horas $30.000 · a partir da 3ª hora, $5.000 cada. Horas seguidas."],["rules","Uso recreativo","Por higiene, não é permitido comer dentro do ofurô."]],
+  tinInc:"Sua cabana inclui 2 horas promocionais de ofurô, uma vez na estadia. Basta agendar com antecedência pelo WhatsApp.",
+  tinRent:"Você pode alugar o ofurô por hora. Escreva pelo WhatsApp para combinar o dia e o horário.",
+  tinNone:"As cabanas 1, 2 e 3 incluem 2 horas promocionais de ofurô. Nas demais, há a opção de alugá-lo por hora.",
+  tinCta:"Agendar ofurô pelo WhatsApp", tinMsg:c=>"Olá, quero agendar o ofurô"+(c?" (cabana "+c+")":"")+". Quais horários têm disponíveis?",
+  mediaP:"Toque numa foto para ver em tamanho grande.", soon:"Em breve",
+  outH:"Antes de sair", outP:"Marque cada item e nos avise ao terminar.",
+  co:["Lavar a louça","Lixo em sacos fechados, nos contêineres verdes","Desligar luzes e aquecedores","Fechar o registro do gás","Fechar janelas e portas","Deixar as 4 chaves na caixa preta da cabana","Conferir se não esqueceu nada"],
+  of:"de", done:"feitos", tellOut:"Avisar que saí", msgOut:c=>"Olá, já fizemos o check-out"+(c?" da cabana "+c:"")+". Obrigado!",
+  forgot:"Objetos esquecidos ficam guardados até você ou alguém autorizado retirar. Não fazemos envios.",
+  wsMsg:"Olá, tenho uma dúvida sobre minha estadia nas Cabañas Costa Norte.",
+  moreH:"Mais hospedagens VR", moreP:"Apartamentos e cabanas para a sua próxima viagem. Escolha onde:", go:"Ver hospedagens em ", near:"Pela sua localização", cities:{algarrobo:["Algarrobo","Litoral e praia"],santiago:["Santiago","Cidade"]}}
+};
+function parkTxt(l,c){const k=CAB[c],L=T[l];return L.rows[k.f]+" "+L.park[k.p]+", "+L.gate[k.g]}
+
+let lang = store.get("vrc-lang", (navigator.language||"es").slice(0,2)); if(!T[lang]) lang="es";
+let done = store.get("vrc-co", []), cab = store.get("vrc-cab", 0);
+let cat = "super", sel = null, openSheet = null, city = store.get("vrc-city", "algarrobo"), cityAuto = false;
+const $ = id => document.getElementById(id);
+
+function drawChips(){
+  $("chips").innerHTML = Object.entries(CAT).map(([k,c])=>`<button data-cat="${k}" aria-pressed="${cat===k}">${ic(c.i)}${esc(c.n[lang])}</button>`).join("");
+}
+function visible(){ return PINS.map((p,i)=>({...p,i})).filter(p=>p.c===cat); }
+function drawPins(){
+  const L=T[lang];
+  const list=[{i:"home",lat:HOME.lat,lng:HOME.lng,n:L.homeD,ic:"home"},...PROPIOS.map((p,j)=>({...p,i:"v"+j,ic:"star",own:1})),...visible().filter(p=>p.lat!=null).map(p=>({...p,ic:CAT[p.c].i}))];
+  /* separa los puntos que quedan muy juntos para que ningún botón quede encima de otro */
+  list.forEach(p=>{p.x=X(p.lng); p.y=Y(p.lat);});
+  for(let it=0;it<40;it++) for(let m=0;m<list.length;m++) for(let n=m+1;n<list.length;n++){
+    const A=list[m],B=list[n], dx=B.x-A.x, dy=B.y-A.y, d=Math.hypot(dx,dy)||0.01, need=52;
+    if(d<need){ const push=(need-d)/2, ux=dx/d||1, uy=dy/d;
+      if(A.i!=="home"){A.x-=ux*push;A.y-=uy*push} else {B.x+=ux*push;B.y+=uy*push}
+      if(B.i!=="home"){B.x+=ux*push;B.y+=uy*push} } }
+  list.forEach(p=>{p.x=Math.min(MW-24,Math.max(24,p.x)); p.y=Math.min(MH-8,Math.max(70,p.y));});
+  /* etiquetas sin choques: la cabaña y el punto elegido primero; si una etiqueta pisa a otra, se oculta */
+  const order=[...list].sort((a,b)=>(b.i===sel)-(a.i===sel)||(b.i==="home")-(a.i==="home"));
+  const boxes=[], lab={};
+  order.forEach(p=>{const x=p.x, y=p.y, w=p.n.length*7+14, bx={l:x-w/2,r:x+w/2,t:y,b:y+20};
+    const hit=boxes.some(o=>bx.l<o.r&&bx.r>o.l&&bx.t<o.b&&bx.b>o.t)||list.some(q=>q!==p&&Math.abs(q.x-x)<w/2+10&&q.y-y>-4&&q.y-y<46);
+    lab[p.i]=!hit||p.i===sel; if(lab[p.i]) boxes.push(bx);});
+  $("pins").innerHTML = list.map((p,k)=>`<button class="pin${p.i==="home"?" home":""}${p.own?" own":""}${sel===p.i?" on":""}${dropNext?" drop":""}" style="left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px;${dropNext?`--d:${(k*70)}ms`:""}" data-pin="${p.i}" aria-label="${esc(p.i==="home"?L.homeN:p.n)}">${'<i>'+ic(p.ic)+'</i>'}${lab[p.i]?`<b>${esc(p.n)}</b>`:""}</button>`).join("");
+  $("mapw").classList.toggle("sel", sel!==null); dropNext=false;
+}
+function redraw(){ fit(); drawMap(); drawPins(); if(!matchMedia("(prefers-reduced-motion:reduce)").matches) try{$("mapw").animate([{opacity:.35},{opacity:1}],{duration:240,easing:"ease-out"})}catch(e){} }
+function pinData(s){ const L=T[lang]; if(s==="home") return {n:L.homeN,d:L.homeD,url:maps(P.mapsCabanas),a:L.irHome};
+  if(String(s)[0]==="v"){ const p=PROPIOS[+String(s).slice(1)]; return {n:p.n,d:p.d[lang],url:maps(p.q||(p.lat+","+p.lng)),a:L.ir}; }
+  const p=PINS[s]; return {n:p.n,d:p.d[lang],url:maps(p.q,p.id),a:L.ir}; }
+function showPop(){
+  const L=T[lang], pop=$("pop");
+  if(sel===null){pop.classList.remove("on");$("hint").style.opacity=.92;return}
+  const d=pinData(sel); $("popT").textContent=d.n; $("popD").textContent=d.d; $("popE").textContent=L.tapAgain;
+  $("popA").textContent=d.a; $("popA").href=d.url; pop.classList.add("on"); $("hint").style.opacity=0;
+}
+function drawDock(){
+  const L=T[lang].tiles;
+  const t=[["in","in"],["stay","home"],["tinaja","tub"],["media","img"],["out","out"]];
+  $("dock").innerHTML = t.map(([k,i])=>`<button class="tile" data-sheet="${k}">${ic(i)}<span>${esc(L[k])}</span></button>`).join("")
+    + `<a class="tile ws" href="${wa(T[lang].wsMsg)}">${ic("chat")}<span>${esc(L.ws)}</span></a>`;
+  $("more").innerHTML = ic("pinm") + `<span>${esc(T[lang].more)}</span>`;
+}
+const rows = a => `<ul class="rows">${a.map(r=>`<li>${ic(r[0])}<div><b>${esc(r[1])}</b><span>${esc(r[2])}</span></div></li>`).join("")}</ul>`;
+const times = L => `<div class="times"><div><small>${esc(L.in)} · ${esc(L.desde)}</small><strong>${esc(P.checkin)}</strong></div><div><small>${esc(L.out)} · ${esc(L.hasta)}</small><strong>${esc(P.checkout)}</strong></div></div>`;
+const notas = (onlyArr) => { const n=(cab&&NOTAS[cab]||[]).filter(x=>!onlyArr||x.a); return n.length?`<div class="nota">${n.map(x=>`<div>${ic(x.i)}<p><b>${esc(x.t[lang])}</b>${esc(x.d[lang])}</p></div>`).join("")}</div>`:""; };
+const wifiCard = L => `<div class="wifi">${ic("wifi")}<div><small>${esc(L.wifiRed)}</small><b>${esc(WIFI.red)}</b></div><button data-copy="${esc(WIFI.red)}">${esc(L.copiar)}</button><div><small>${esc(L.wifiClave)}</small><b>${esc(WIFI.clave)}</b></div><button data-copy="${esc(WIFI.clave)}">${esc(L.copiar)}</button></div>`;
+const gal = (list,key) => `<div class="media" style="margin:0 0 12px">${list.map((m,i)=>`<a href="#" data-ph="${key}:${i}"><img src="${esc(m.img)}" alt="" onerror="this.remove()"><span class="cap">${esc(m.t[lang])}</span></a>`).join("")}</div>`;
+const picker = L => `<p style="margin:0 0 6px;font-weight:700;color:var(--title)">${esc(L.yourCab)}</p><div class="pick">${[1,2,3,4,5,6,7,8].map(n=>`<button data-cab="${n}" aria-pressed="${cab===n}">${n}</button>`).join("")}</div>`;
+const groups = L => L.groups.map(([i,t,s,more,no])=>`<details class="grp"><summary>${ic(i)}<div><b>${esc(t)}</b><span>${esc(s)}</span></div><i aria-hidden="true">+</i></summary><ul>${more.map(x=>`<li>${esc(x)}</li>`).join("")}${no.length?`<li class="no"><b>${esc(L.notInc)}:</b> ${esc(no.join(" · "))}</li>`:""}</ul></details>`).join("");
+
+function sheetHTML(k){
+  const L=T[lang];
+  if(k==="in") return [L.tiles.in, times(L)+picker(L)+notas(1)+gal(arrPics(),"a")+rows(L.arr(cab))+`<a class="cta" href="${maps(P.mapsCabanas)}">${esc(L.irHome)}</a>`];
+  if(k==="stay") return [L.tiles.stay, picker(L)+notas(0)+wifiCard(L)+`<p class="intro">${esc(L.intro)}</p>`+groups(L)];
+  if(k==="tinaja"){ const m=MEDIA.find(x=>x.t.es==="La tinaja");
+    return [L.tiles.tinaja, gal([...TIN_PICS,...(m&&m.img?[m]:[])],"t")
+      + picker(L) + `<p class="intro" style="background:var(--soft);border-left:4px solid var(--gold);padding:10px 12px;border-radius:10px">${esc(!cab?L.tinNone:CAB[cab].t?L.tinInc:L.tinRent)}</p>`
+      + rows(L.tin) + `<a class="cta" href="${wa(L.tinMsg(cab))}">${esc(L.tinCta)}</a>`];}
+  if(k==="media") return [L.tiles.media, `<p class="small" style="margin:0 0 10px">${esc(L.mediaP)}</p><div class="media">${MEDIA.map(m=>{
+      const inner = (m.img?`<img src="${esc(m.img)}" alt="" onerror="this.remove()">`:"")+(m.img?"":`<span class="ph">${ic(m.k==="video"?"play":"eye")}</span>`)+`<span class="cap">${esc(m.t[lang])}${m.url||m.img?"":" · "+esc(L.soon)}</span>`;
+      return m.url?`<a href="${esc(m.url)}">${inner}</a>`:m.img?`<a href="#" data-ph="m:${MEDIA.filter(x=>x.img).indexOf(m)}">${inner}</a>`:`<a aria-disabled="true">${inner}</a>`;}).join("")}</div>`];
+  if(k==="out"){ const n=L.co.length, c=done.filter(i=>i<n).length;
+    return [L.outH, `${times(L)}<p style="margin:0 0 8px">${esc(L.outP)}</p><div class="prog"><i style="width:${c/n*100}%"></i></div><p class="small" style="margin:0 0 4px">${c} ${esc(L.of)} ${n} ${esc(L.done)}</p><div class="chk">${L.co.map((x,i)=>`<label><input type="checkbox" data-co="${i}" ${done.includes(i)?"checked":""}><span>${esc(x)}</span></label>`).join("")}</div><a class="cta" href="${wa(L.msgOut(cab))}">${esc(L.tellOut)}</a><p class="small">${esc(L.forgot)}</p>`];}
+  if(k==="more") return [L.moreH, `<p class="intro">${esc(L.moreP)}</p><div class="city">${Object.entries(L.cities).map(([c,[n,s]])=>`<button data-city="${c}" aria-pressed="${city===c}">${esc(n)}<small>${esc(c===city&&cityAuto?L.near:s)}</small></button>`).join("")}</div><a class="cta" href="${esc(P.web[city])}">${esc(L.go+L.cities[city][0])}</a>`];
+  return ["",""];
+}
+function paint(){ const [t,b]=sheetHTML(openSheet); $("shT").textContent=t; const top=$("shB").scrollTop; $("shB").innerHTML=b; $("shB").scrollTop=top; }
+function open(k){
+  openSheet=k; paint(); $("shB").scrollTop=0;
+  $("sheet").classList.add("on"); $("scrim").classList.add("on"); $("shX").focus({preventScroll:true});
+  if(k==="more") locate();
+}
+function close(){ openSheet=null; $("sheet").classList.remove("on"); $("scrim").classList.remove("on"); }
+
+/* Ubicación: elige Santiago o Algarrobo según el más cercano; si no hay permiso, queda Algarrobo */
+function locate(){
+  if(cityAuto||!navigator.geolocation) return;
+  try{ navigator.geolocation.getCurrentPosition(pos=>{
+      const {latitude:a,longitude:b}=pos.coords, d=(la,ln)=>(a-la)**2+(b-ln)**2;
+      city = d(-33.4489,-70.6693) < d(-33.3691,-71.6681) ? "santiago" : "algarrobo"; cityAuto=true;
+      if(openSheet==="more") paint();
+    },()=>{}, {timeout:6000, maximumAge:600000}); }catch(e){}
+}
+
+function render(){
+  const L=T[lang]; document.documentElement.lang=lang;
+  $("hint").textContent=L.hint; $("mnote").textContent=L.note;
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.l===lang));
+  drawChips(); redraw(); showPop(); drawDock();
+  if(openSheet) paint();
+}
+
+let lbL=[],lbk=0;
+const phList=k=>k==="a"?arrPics():k==="t"?[...TIN_PICS,...MEDIA.filter(x=>x.img&&x.t.es==="La tinaja")]:MEDIA.filter(x=>x.img);
+function lbPaint(){ const m=lbL[lbk]; $("lbI").src=m.img; $("lbT").textContent=m.t[lang]; }
+document.addEventListener("click", e=>{
+  const cp=e.target.closest("[data-copy]"); if(cp){ const t=cp.dataset.copy, L=T[lang]; Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>{cp.textContent=L.copiado;setTimeout(()=>cp.textContent=L.copiar,1400)}).catch(()=>{}); return; }
+  const ph=e.target.closest("[data-ph]"); if(ph){ e.preventDefault(); const [k,i]=ph.dataset.ph.split(":"); lbL=phList(k); lbk=+i; lbPaint(); $("lb").classList.add("on"); return; }
+  if(e.target.closest("#lbX")||e.target.id==="lb"){ $("lb").classList.remove("on"); return; }
+  if(e.target.closest("#lbN,#lbP")){ const d=e.target.closest("#lbN")?1:-1; lbk=(lbk+d+lbL.length)%lbL.length; lbPaint(); return; }
+  if(dragged && e.target.closest("#mapw")){ dragged=false; return; }
+  if(e.target.closest("#zin")){ zoomAt(1.5); return; }
+  if(e.target.closest("#zout")){ zoomAt(1/1.5); return; }
+  if(e.target.closest("#zre")){ cam={z:1,ox:0,oy:0}; dropNext=true; view(); drawMap(); drawPins(); return; }
+  const vb=e.target.closest("[data-v]"); if(vb){ setV(vb.dataset.v); return; }
+  const pin=e.target.closest("[data-pin]");
+  if(pin){ const id = pin.dataset.pin==="home"||pin.dataset.pin[0]==="v" ? pin.dataset.pin : +pin.dataset.pin;
+    if(sel===id){ window.location.href = pinData(id).url; return; }   /* segundo toque: abre */
+    sel=id; drawPins(); showPop(); return; }                          /* primer toque: resalta */
+  if(e.target.closest("#mapw") && !e.target.closest("#pop")){ if(sel!==null){ sel=null; drawPins(); showPop(); } return; }
+  const ch=e.target.closest("[data-cat]"); if(ch){ cat=ch.dataset.cat; sel=null; cam={z:1,ox:0,oy:0}; dropNext=true; drawChips(); redraw(); showPop(); return; }
+  const l=e.target.closest("[data-l]"); if(l){ lang=l.dataset.l; store.set("vrc-lang",lang); render(); return; }
+  const cb=e.target.closest("[data-cab]"); if(cb){ cab = cab===+cb.dataset.cab ? 0 : +cb.dataset.cab; store.set("vrc-cab",cab); paint(); return; }
+  const ct=e.target.closest("[data-city]"); if(ct){ city=ct.dataset.city; cityAuto=false; store.set("vrc-city",city); paint(); return; }
+  const s=e.target.closest("[data-sheet]"); if(s){ open(s.dataset.sheet); return; }
+  if(e.target.closest("#more")){ open("more"); return; }
+  if(e.target.closest("#shX")||e.target.id==="scrim") close();
+});
+document.addEventListener("change", e=>{
+  const c=e.target.closest("[data-co]"); if(!c) return; const i=+c.dataset.co;
+  done = c.checked?[...new Set([...done,i])]:done.filter(x=>x!==i); store.set("vrc-co",done);
+  const n=T[lang].co.length, k=done.filter(x=>x<n).length;
+  $("shB").querySelector(".prog i").style.width=(k/n*100)+"%";
+  $("shB").querySelector(".prog+.small").textContent=`${k} ${T[lang].of} ${n} ${T[lang].done}`;
+});
+document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ if($("lb").classList.contains("on")){ $("lb").classList.remove("on"); return; } if(openSheet) close(); else if(sel!==null){ sel=null; drawPins(); showPop(); } } });
+{ let y0=null; const sh=$("sheet");
+  sh.addEventListener("touchstart",e=>{ if($("shB").scrollTop<=0) y0=e.touches[0].clientY; },{passive:true});
+  sh.addEventListener("touchmove",e=>{ if(y0===null) return; const d=e.touches[0].clientY-y0; if(d>0) sh.style.transform=`translateY(${d}px)`; },{passive:true});
+  sh.addEventListener("touchend",e=>{ if(y0===null) return; const d=e.changedTouches[0].clientY-y0; sh.style.transform=""; y0=null; if(d>90) close(); });
+}
+
+/* ---- Gestos del mapa: arrastrar (1 dedo) y pellizcar (2 dedos), rueda en computador ---- */
+let dragged=false;
+{ const mw=$("mapw"), P2=new Map(); let g=null;
+  const snap=()=>{ const a=[...P2.values()]; g={cam:{...cam},a, sx:(V.e-V.w)/MW, sy:(V.n-V.s)/MH,
+      dist:a.length>1?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0, mid:a.length>1?{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}:a[0]}; };
+  mw.addEventListener("pointerdown",e=>{ if(true) return; P2.set(e.pointerId,{x:e.clientX,y:e.clientY}); dragged=false; snap(); });
+  addEventListener("pointermove",e=>{ if(!g||!P2.has(e.pointerId)) return; P2.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    const a=[...P2.values()];
+    if(a.length===1){ const dx=a[0].x-g.mid.x, dy=a[0].y-g.mid.y; if(!dragged&&Math.hypot(dx,dy)<7) return;
+      dragged=true; mw.classList.add("grab"); cam.ox=g.cam.ox-dx*g.sx; cam.oy=g.cam.oy+dy*g.sy; }
+    else { const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y), m={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}; dragged=true;
+      cam.z=Math.max(.7,Math.min(4,g.cam.z*d/g.dist)); const f=g.cam.z/cam.z;
+      cam.ox=g.cam.ox-(m.x-g.mid.x)*g.sx*f; cam.oy=g.cam.oy+(m.y-g.mid.y)*g.sy*f; }
+    view(); drawMap(); drawPins(); });
+  const up=e=>{ if(!P2.has(e.pointerId)) return; P2.delete(e.pointerId); mw.classList.remove("grab"); if(P2.size) snap(); else g=null; };
+  addEventListener("pointerup",up); addEventListener("pointercancel",up);
+  mw.addEventListener("wheel",e=>{ return; const r=mw.getBoundingClientRect(); zoomAt(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top); },{passive:false});
+}
+/* ---- Botones que se hunden apenas el dedo toca, con vibración corta ---- */
+{ const SEL=".wifi button,.lb button,.media a,.tile,.chips button,.lang button,.pick button,.city button,.cta,.more,.pop a,.sh button,.mctl button,.pin,.lab button";
+  const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+  document.addEventListener("pointerdown",e=>{ const b=e.target.closest(SEL); if(!b) return;
+    b.classList.add("press"); if(!document.body.classList.contains("v-actual")) buzz(b.matches(".cta,.tile.ws,.pop a")?14:8);
+    const off=()=>{ b.classList.remove("press"); removeEventListener("pointerup",off); removeEventListener("pointercancel",off); removeEventListener("pointermove",mv); };
+    const mv=()=>{ if(dragged) off(); };
+    addEventListener("pointerup",off); addEventListener("pointercancel",off); addEventListener("pointermove",mv); });
+}
+/* ---- Versión de prueba ---- */
+let ver="relieve";
+function setV(v){ ver=v; store.set("vrc-ver",v); document.body.classList.remove("v-actual","v-relieve","v-burbuja"); document.body.classList.add("v-"+v);
+  document.querySelectorAll("[data-v]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v)); }
+
+render();
+const guard=()=>{ const m=$("mapw"), w=document.documentElement.clientWidth||innerWidth;
+  if(m.getBoundingClientRect().width < w*0.6){ m.style.width=(w-32)+"px"; m.style.flex="1 1 auto"; } };
+new ResizeObserver(()=>{ guard(); fit(); drawMap(); drawPins(); }).observe($("mapw"));
+addEventListener("resize",()=>{ $("mapw").style.width=""; guard(); fit(); drawMap(); drawPins(); });
+setTimeout(()=>{ guard(); fit(); drawMap(); drawPins(); },300);
+}
+</script>
+<style>
+.inst{position:fixed;left:16px;right:16px;justify-content:center;bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;display:none;align-items:center;gap:8px;border:0;border-radius:99px;padding:0 16px;min-height:44px;font:700 15px Calibri,Carlito,sans-serif;background:linear-gradient(180deg,#ffd987,#F3BB4A);color:#134C69;box-shadow:0 4px 0 #b8862a,0 8px 18px rgba(0,0,0,.2);cursor:pointer}
+.inst.on{display:flex}.inst.press{transform:translateY(3px);box-shadow:0 1px 0 #b8862a}
+.inst i{font-style:normal;font-size:18px}
+body.inst-on .more{visibility:hidden}
+.inst b{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:grid;place-items:center;border-radius:50%;font-size:16px;color:#134C69;opacity:.7}
+.ios{position:fixed;inset:0;z-index:60;background:rgba(8,22,31,.6);display:none;align-items:flex-end;justify-content:center}
+.ios.on{display:flex}
+.ios div{background:#fff;color:#134C69;border-radius:20px 20px 0 0;border-top:5px solid #F3BB4A;padding:18px 20px calc(20px + env(safe-area-inset-bottom));width:100%;max-width:520px;font:16px/1.45 Calibri,Carlito,sans-serif}
+.ios h3{margin:0 0 8px;font-size:21px}.ios ol{margin:0 0 14px;padding-left:20px}.ios li{margin:4px 0}
+.ios button{border:0;border-radius:12px;min-height:46px;width:100%;font:700 16px Calibri,Carlito,sans-serif;background:#134C69;color:#fff;cursor:pointer}
+</style>
+<style>
+.cover{position:fixed;inset:0;z-index:70;background:#134C69 url(fotos/portada.jpg) 32% 40%/cover no-repeat;display:flex;flex-direction:column;justify-content:flex-end;padding:24px 22px calc(28px + env(safe-area-inset-bottom));transition:opacity .45s ease,transform .45s ease}
+.cover::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(19,76,105,0) 35%,rgba(19,76,105,.85) 72%,#134C69 100%)}
+.cover>*{position:relative}
+.cover small{color:#F3BB4A;font:700 15px Calibri,Carlito,sans-serif;letter-spacing:.02em}
+.cover h1{color:#fff;font:700 clamp(34px,10vw,48px)/1.02 Calibri,Carlito,sans-serif;margin:4px 0 6px}
+.cover p{color:#dbe8ee;font:16px/1.4 Calibri,Carlito,sans-serif;margin:0 0 20px}
+.cover button{border:0;border-radius:16px;min-height:54px;font:700 19px Calibri,Carlito,sans-serif;background:linear-gradient(180deg,#ffd987,#F3BB4A 60%,#e6a93a);color:#134C69;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 5px 0 #b8862a,0 10px 20px rgba(0,0,0,.3);cursor:pointer;transition:transform 120ms}
+.cover button:active{transform:translateY(4px);box-shadow:0 1px 0 #b8862a}
+.cover.off{opacity:0;transform:scale(1.04);pointer-events:none}
+@media (prefers-reduced-motion:reduce){.cover{transition:none}}
+</style>
+<div class="cover" id="cover"><small>VR Alojamientos</small><h1>Cabañas<br>Costa Norte</h1><p id="covP">Algarrobo · a 4 cuadras de Playa El Canelo</p><button id="covB">Entrar</button></div>
+<script>
+{ const c=document.getElementById("cover"), L=(navigator.language||"es").slice(0,2);
+  const t={en:["Algarrobo · 4 blocks from El Canelo beach","Enter"],pt:["Algarrobo · a 4 quadras da praia El Canelo","Entrar"]}[(localStorage.getItem("vrc-lang")||'"'+L+'"').replace(/"/g,"")];
+  if(t){ document.getElementById("covP").textContent=t[0]; document.getElementById("covB").textContent=t[1]; }
+  let seen=false; try{ seen=sessionStorage.getItem("vrc-cover")==="1"; }catch(e){}
+  if(seen) c.remove();
+  else document.getElementById("covB").addEventListener("click",()=>{ try{sessionStorage.setItem("vrc-cover","1")}catch(e){} c.classList.add("off"); setTimeout(()=>c.remove(),500); });
+}
+</script>
+<button class="inst" id="inst"><i>⤓</i><span id="instT">Instalar en el teléfono</span><b id="instX" aria-label="Cerrar">✕</b></button>
+<div class="ios" id="ios"><div><h3 id="iosH"></h3><ol id="iosL"></ol><button id="iosX">OK</button></div></div>
+<script>
+{
+/* App instalable: ícono en la pantalla de inicio, sin tienda ni permisos */
+const TX={es:{b:"Instalar en el teléfono",h:"Agregar a tu iPhone",l:["Toca el botón Compartir (el cuadrado con la flecha hacia arriba).","Elige «Agregar a inicio».","Toca «Agregar». Listo: queda como app en tu pantalla."]},
+ en:{b:"Install on your phone",h:"Add to your iPhone",l:["Tap the Share button (the square with the up arrow).","Choose “Add to Home Screen”.","Tap “Add”. Done: it stays as an app on your screen."]},
+ pt:{b:"Instalar no celular",h:"Adicionar ao seu iPhone",l:["Toque no botão Compartilhar (o quadrado com a seta para cima).","Escolha “Adicionar à Tela de Início”.","Toque em “Adicionar”. Pronto: fica como app na sua tela."]}};
+const lg=()=>TX[document.documentElement.lang]||TX.es;
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const b=document.getElementById("inst"); let ev=null;
+const hide=()=>{ b.classList.remove("on"); document.body.classList.remove("inst-on"); };
+const show=()=>{ document.getElementById("instT").textContent=lg().b; b.classList.add("on"); document.body.classList.add("inst-on"); };
+if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); ev=e; if(!standalone) show(); });
+if(ios && !standalone) setTimeout(show,1500);
+b.addEventListener("click",async(e)=>{
+  if(e.target.id==="instX"){ hide(); return; }
+  if(ev){ ev.prompt(); await ev.userChoice.catch(()=>{}); ev=null; hide(); return; }
+  const t=lg(); document.getElementById("iosH").textContent=t.h; document.getElementById("iosL").innerHTML=t.l.map(x=>"<li>"+x+"</li>").join(""); document.getElementById("ios").classList.add("on");
+});
+document.getElementById("iosX").addEventListener("click",()=>{ document.getElementById("ios").classList.remove("on"); hide(); });
+addEventListener("appinstalled",hide);
+new MutationObserver(()=>{ if(b.classList.contains("on")) document.getElementById("instT").textContent=lg().b; }).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+}
+</script>
+</body>
+</html>
