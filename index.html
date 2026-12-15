@@ -632,10 +632,11 @@ const picker = L => `<p style="margin:0 0 6px;font-weight:700;color:var(--title)
 /* Fotos dentro de cada sección de "Su cabaña" (índice = orden de L.groups) */
 const GRP_PICS={0:[{img:"fotos/cocina.jpg",t:T3("Cocina y comedor","Kitchen and dining","Cozinha e copa")}],
  1:[{img:"fotos/matrimonial.jpg",t:T3("Dormitorio principal","Main bedroom","Quarto principal")},{img:"fotos/camarote.jpg",t:T3("Dormitorio con camarote","Bunk bed room","Quarto com beliche")}],
- 2:[{img:"fotos/bano.jpg",t:T3("Baño","Bathroom","Banheiro")}],
+ 2:[{img:"fotos/bano.jpg",c:[3,4],t:T3("Baño (cabañas 3 y 4)","Bathroom (cabins 3 and 4)","Banheiro (cabanas 3 e 4)")}],
  4:[{img:"fotos/terraza.jpg",t:T3("Terraza con termopanel","Glassed-in terrace","Terraço envidraçado")}],
  5:[{img:"fotos/quincho.jpg",t:T3("Quincho y parrillas","BBQ area","Churrasqueiras")}]};
-const groups = L => L.groups.map(([i,t,s,more,no],gi)=>`<details class="grp"><summary>${ic(i)}<div><b>${esc(t)}</b><span>${esc(s)}</span></div><i aria-hidden="true">+</i></summary><ul>${more.map(x=>`<li>${esc(x)}</li>`).join("")}${no.length?`<li class="no"><b>${esc(L.notInc)}:</b> ${esc(no.join(" · "))}</li>`:""}</ul>${GRP_PICS[gi]?gal(GRP_PICS[gi],"g"+gi):""}</details>`).join("");
+const grpPics=gi=>(GRP_PICS[gi]||[]).filter(m=>!m.c||m.c.includes(+cab));
+const groups = L => L.groups.map(([i,t,s,more,no],gi)=>`<details class="grp"><summary>${ic(i)}<div><b>${esc(t)}</b><span>${esc(s)}</span></div><i aria-hidden="true">+</i></summary><ul>${more.map(x=>`<li>${esc(x)}</li>`).join("")}${no.length?`<li class="no"><b>${esc(L.notInc)}:</b> ${esc(no.join(" · "))}</li>`:""}</ul>${grpPics(gi).length?gal(grpPics(gi),"g"+gi):""}</details>`).join("");
 
 function sheetHTML(k){
   const L=T[lang];
@@ -680,7 +681,7 @@ function render(){
 }
 
 let lbL=[],lbk=0;
-const phList=k=>k==="a"?arrPics():k==="b"?BAS_PICS:k[0]==="g"?GRP_PICS[+k.slice(1)]:k==="t"?[...TIN_PICS,...MEDIA.filter(x=>x.img&&x.t.es==="La tinaja")]:MEDIA.filter(x=>x.img);
+const phList=k=>k==="a"?arrPics():k==="b"?BAS_PICS:k[0]==="g"?grpPics(+k.slice(1)):k==="t"?[...TIN_PICS,...MEDIA.filter(x=>x.img&&x.t.es==="La tinaja")]:MEDIA.filter(x=>x.img);
 function lbPaint(){ const m=lbL[lbk]; $("lbI").src=m.img; $("lbT").textContent=m.t[lang]; }
 document.addEventListener("click", e=>{
   const cp=e.target.closest("[data-copy]"); if(cp){ const t=cp.dataset.copy, L=T[lang]; Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>{cp.textContent=L.copiado;setTimeout(()=>cp.textContent=L.copiar,1400)}).catch(()=>{}); return; }
