@@ -267,6 +267,8 @@ let __lt=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-__lt
 .lb.on{display:flex}
 .lb img{max-width:100%;max-height:70dvh;object-fit:contain;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .lb p{color:#fff;font-weight:700;font-size:18px;margin:14px 0 12px;text-align:center}
+.lb p.list{text-align:left;display:flex;flex-direction:column;gap:8px;max-width:420px;width:100%;padding:0 6px}
+.lb p .ln{display:block;line-height:1.3}
 .lb .nav{display:flex;gap:10px}
 .lb button{border:0;border-radius:14px;min-width:56px;min-height:48px;font-size:22px;font-weight:700;background:linear-gradient(180deg,#ffd987,#F3BB4A);color:#134C69;box-shadow:0 4px 0 #b8862a;cursor:pointer;transition:transform 120ms}
 .lb button.press{transform:translateY(3px);box-shadow:0 1px 0 #b8862a}
@@ -338,17 +340,17 @@ const NOTAS = {
   8:[{i:"car",a:1,t:T3("Portón compartido con la cabaña 7","Gate shared with cabin 7","Portão compartilhado com a cabana 7"),d:T3("Las cabañas 7 y 8 comparten el portón, pero cada una tiene su propio estacionamiento. El suyo está marcado en la foto.","Cabins 7 and 8 share the gate, but each has its own parking space. Yours is marked in the photo.","As cabanas 7 e 8 compartilham o portão, mas cada uma tem sua própria vaga. A sua está marcada na foto.")}]
 };
 /* Fotos de llegada: generales y por cabaña (portón, estacionamiento, entrada). Sin foto = no aparece */
-const ARR_GEN=[{img:"fotos/puerta.jpg",t:T3("① Puerta peatonal · ② Teclado: 4 dígitos y luego # · ③ Número 1065","① Pedestrian gate · ② Keypad: 4 digits, then # · ③ Number 1065","① Portão de pedestres · ② Teclado: 4 dígitos e depois # · ③ Número 1065")},
+const ARR_GEN=[{img:"fotos/puerta.jpg",s:T3("Puerta de entrada","Entrance gate","Portão de entrada"),t:T3("① Puerta peatonal · ② Teclado: 4 dígitos y luego # · ③ Número 1065","① Pedestrian gate · ② Keypad: 4 digits, then # · ③ Number 1065","① Portão de pedestres · ② Teclado: 4 dígitos e depois # · ③ Número 1065")},
   {img:"fotos/teclado.jpg",t:T3("Teclado: 4 dígitos y luego #","Keypad: 4 digits, then #","Teclado: 4 dígitos e depois #")}];
 const PORTON=n=>({img:`fotos/p${n}.jpg`,t:n==4?T3("Portón y estacionamiento cabaña 4","Cabin 4 gate and parking","Portão e vaga da cabana 4"):T3(`Portón cabaña ${n}`,`Cabin ${n} car gate`,`Portão da cabana ${n}`)});
 const CAJA={1:"d",2:"i",3:"i",4:"d",5:"d",6:"i",7:"i",8:"d"};
-const ENTRADA=n=>{const c=CAJA[n], d=c=="d";return {img:`fotos/e${n}.jpg`,t:T3(`① Cabaña ${n} · ② Caja de llaves: a la ${d?"derecha":"izquierda"} al subir la escalera`,`① Cabin ${n} · ② Key box: on your ${d?"right":"left"} as you go up the stairs`,`① Cabana ${n} · ② Caixa das chaves: à ${d?"direita":"esquerda"} ao subir a escada`)};};
+const ENTRADA=n=>{const c=CAJA[n], d=c=="d";return {img:`fotos/e${n}.jpg`,s:T3(`Entrada cabaña ${n}`,`Cabin ${n} entrance`,`Entrada da cabana ${n}`),t:T3(`① Cabaña ${n} · ② Caja de llaves: a la ${d?"derecha":"izquierda"} al subir la escalera`,`① Cabin ${n} · ② Key box: on your ${d?"right":"left"} as you go up the stairs`,`① Cabana ${n} · ② Caixa das chaves: à ${d?"direita":"esquerda"} ao subir a escada`)};};
 const P78={img:"fotos/p78.jpg",t:T3("Portón cabañas 7 y 8 (desde la calle)","Gate for cabins 7 & 8 (from the street)","Portão das cabanas 7 e 8 (da rua)")};
 const ARR_CAB={1:[PORTON(1),ENTRADA(1)],2:[PORTON(2),ENTRADA(2)],3:[PORTON(3),ENTRADA(3)],4:[PORTON(4),ENTRADA(4)],5:[PORTON(5),ENTRADA(5)],6:[PORTON(6),ENTRADA(6)],
   7:[P78,{img:"fotos/est7.jpg",t:T3("Estacionamiento cabaña 7","Cabin 7 parking","Vaga da cabana 7")},ENTRADA(7)],
   8:[P78,{img:"fotos/est8.jpg",t:T3("Estacionamiento cabaña 8","Cabin 8 parking","Vaga da cabana 8")},ENTRADA(8)]};
 const arrPics=()=>[...ARR_GEN,...(cab?ARR_CAB[cab]:[])];
-const BAS_PICS=[{img:"fotos/basura.jpg",t:T3("① Aquí va la basura, en bolsa cerrada","① Trash goes here, in a closed bag","① O lixo vai aqui, em saco fechado")}];
+const BAS_PICS=[{img:"fotos/basura.jpg",s:T3("Basura","Trash","Lixo"),t:T3("① Aquí va la basura, en bolsa cerrada","① Trash goes here, in a closed bag","① O lixo vai aqui, em saco fechado")}];
 const TIN_PICS=[{img:"fotos/tinajasAB.jpg",t:T3("Tinajas A y B, entre las cabañas 4 y 7","Hot tubs A and B, between cabins 4 and 7","Ofurôs A e B, entre as cabanas 4 e 7")}];
 /* Cada cabaña: fila, dónde estaciona y si trae tinaja incluida */
 const CAB = {
@@ -638,7 +640,9 @@ const rows = a => `<ul class="rows">${a.map(r=>`<li>${ic(r[0])}<div><b>${esc(r[1
 const times = L => `<div class="times"><div><small>${esc(L.in)} · ${esc(L.desde)}</small><strong>${esc(P.checkin)}</strong></div><div><small>${esc(L.out)} · ${esc(L.hasta)}</small><strong>${esc(P.checkout)}</strong></div></div>`;
 const notas = (onlyArr) => { const n=(cab&&NOTAS[cab]||[]).filter(x=>!onlyArr||x.a); return n.length?`<div class="nota">${n.map(x=>`<div>${ic(x.i)}<p><b>${esc(x.t[lang])}</b>${esc(x.d[lang])}</p></div>`).join("")}</div>`:""; };
 const wifiCard = L => `<div class="wifi">${ic("wifi")}<div><small>${esc(L.wifiRed)}</small><b>${esc(WIFI.red)}</b></div><button data-copy="${esc(WIFI.red)}">${esc(L.copiar)}</button><div><small>${esc(L.wifiClave)}</small><b>${esc(WIFI.clave)}</b></div><button data-copy="${esc(WIFI.clave)}">${esc(L.copiar)}</button></div>`;
-const gal = (list,key) => `<div class="media" style="margin:0 0 12px">${list.map((m,i)=>`<a href="#" data-ph="${key}:${i}"><img src="${esc(m.img)}" alt="" onerror="this.remove()"><span class="cap">${esc(m.t[lang])}</span></a>`).join("")}</div>`;
+/* Miniatura: solo un título corto. Foto abierta: cada punto ①②③ en su propia línea */
+const shortCap = m => m.s ? m.s[lang] : m.t[lang].split(" · ")[0].replace(/^[①-⑳]\s*/,"").split(":")[0];
+const gal = (list,key) => `<div class="media" style="margin:0 0 12px">${list.map((m,i)=>`<a href="#" data-ph="${key}:${i}"><img src="${esc(m.img)}" alt="" onerror="this.remove()"><span class="cap">${esc(shortCap(m))}</span></a>`).join("")}</div>`;
 const picker = L => `<p style="margin:0 0 6px;font-weight:700;color:var(--title)">${esc(L.yourCab)}</p><div class="pick${cab?"":" shine"}">${[1,2,3,4,5,6,7,8].map((n,i)=>`<button data-cab="${n}" aria-pressed="${cab===n}" style="--i:${i}">${n}</button>`).join("")}</div>`;
 /* Fotos dentro de cada sección de "Su cabaña" (índice = orden de L.groups) */
 const GRP_PICS={0:[{img:"fotos/cocina.jpg",t:T3("Cocina y comedor","Kitchen and dining","Cozinha e copa")}],
@@ -694,7 +698,7 @@ function render(){
 
 let lbL=[],lbk=0;
 const phList=k=>k==="a"?arrPics():k==="b"?BAS_PICS:k[0]==="g"?grpPics(+k.slice(1)):k==="t"?[...TIN_PICS,...MEDIA.filter(x=>x.img&&x.t.es==="La tinaja")]:MEDIA.filter(x=>x.img);
-function lbPaint(){ const m=lbL[lbk]; $("lbI").src=m.img; $("lbT").textContent=m.t[lang]; }
+function lbPaint(){ const m=lbL[lbk]; $("lbI").src=m.img; const p=m.t[lang].split(" · "); $("lbT").innerHTML=p.length>1?p.map(x=>`<span class="ln">${esc(x)}</span>`).join(""):esc(p[0]); $("lbT").classList.toggle("list",p.length>1); }
 document.addEventListener("click", e=>{
   const cp=e.target.closest("[data-copy]"); if(cp){ const t=cp.dataset.copy, L=T[lang]; Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>{cp.textContent=L.copiado;setTimeout(()=>cp.textContent=L.copiar,1400)}).catch(()=>{}); return; }
   const ph=e.target.closest("[data-ph]"); if(ph){ e.preventDefault(); const [k,i]=ph.dataset.ph.split(":"); lbL=phList(k); lbk=+i; lbPaint(); $("lb").classList.add("on"); return; }
