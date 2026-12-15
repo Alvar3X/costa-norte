@@ -324,10 +324,10 @@ const NOTAS = {
 const ARR_GEN=[{img:"fotos/puerta.jpg",t:T3("Puerta peatonal (1065) y su teclado","Pedestrian gate (1065) and keypad","Portão de pedestres (1065) e teclado")},
   {img:"fotos/teclado.jpg",t:T3("Teclado: 4 dígitos y luego #","Keypad: 4 digits, then #","Teclado: 4 dígitos e depois #")}];
 const PORTON=n=>({img:`fotos/p${n}.jpg`,t:T3(`Portón cabaña ${n}`,`Cabin ${n} car gate`,`Portão da cabana ${n}`)});
-const CAJA={1:"d",2:"i",5:"d",6:"i",7:"i",8:"d"};
+const CAJA={1:"d",2:"i",3:"i",4:"d",5:"d",6:"i",7:"i",8:"d"};
 const ENTRADA=n=>{const c=CAJA[n];return {img:`fotos/e${n}.jpg`,t:c?T3(`Entrada cabaña ${n}: la caja de llaves está a la ${c=="d"?"derecha":"izquierda"} al subir la escalera`+(n==1?", detrás del poste con el número 1":""),`Cabin ${n} entrance: the key box is on your ${c=="d"?"right":"left"} as you go up the stairs`+(n==1?", behind the post with the number 1":""),`Entrada da cabana ${n}: a caixa das chaves fica à ${c=="d"?"direita":"esquerda"} ao subir a escada`+(n==1?", atrás do poste com o número 1":"")):T3(`Entrada cabaña ${n}`,`Cabin ${n} entrance`,`Entrada da cabana ${n}`)};};
 const P78={img:"fotos/p78.jpg",t:T3("Portón cabañas 7 y 8 (desde la calle)","Gate for cabins 7 & 8 (from the street)","Portão das cabanas 7 e 8 (da rua)")};
-const ARR_CAB={1:[PORTON(1),ENTRADA(1)],2:[PORTON(2),ENTRADA(2)],3:[PORTON(3)],4:[PORTON(4)],5:[PORTON(5),ENTRADA(5)],6:[PORTON(6),ENTRADA(6)],
+const ARR_CAB={1:[PORTON(1),ENTRADA(1)],2:[PORTON(2),ENTRADA(2)],3:[PORTON(3),ENTRADA(3)],4:[PORTON(4),ENTRADA(4)],5:[PORTON(5),ENTRADA(5)],6:[PORTON(6),ENTRADA(6)],
   7:[P78,{img:"fotos/est7.jpg",t:T3("Estacionamiento 7: debajo de las cabañas","Cabin 7 parking: under the cabins","Vaga da 7: embaixo das cabanas")},ENTRADA(7)],
   8:[P78,{img:"fotos/est8.jpg",t:T3("Estacionamiento 8: pegado a la reja","Cabin 8 parking: next to the fence","Vaga da 8: junto à cerca")},ENTRADA(8)]};
 const arrPics=()=>[...ARR_GEN,...(cab?ARR_CAB[cab]:[])];
@@ -752,7 +752,7 @@ body.inst-on .more{visibility:hidden}
 .ios button{border:0;border-radius:12px;min-height:46px;width:100%;font:700 16px Calibri,Carlito,sans-serif;background:#134C69;color:#fff;cursor:pointer}
 </style>
 <style>
-.cover{position:fixed;inset:0;z-index:70;background:#134C69 url(fotos/portada.jpg) 32% 40%/cover no-repeat;display:flex;flex-direction:column;justify-content:flex-end;padding:24px 22px calc(28px + env(safe-area-inset-bottom));transition:opacity .45s ease,transform .45s ease}
+.cover{position:fixed;inset:0;z-index:70;background:#134C69 url(fotos/portada.jpg) 50% 0/100% auto no-repeat;display:flex;flex-direction:column;justify-content:flex-end;padding:24px 22px calc(28px + env(safe-area-inset-bottom));transition:opacity .45s ease,transform .45s ease}
 .cover::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(19,76,105,0) 35%,rgba(19,76,105,.85) 72%,#134C69 100%)}
 .cover>*{position:relative}
 .cover small{color:#F3BB4A;font:700 15px Calibri,Carlito,sans-serif;letter-spacing:.02em}
