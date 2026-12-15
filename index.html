@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#134C69"><meta name="color-scheme" content="only light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -51,6 +51,12 @@ button,a{font:inherit;color:inherit;touch-action:manipulation}
 .covImg{width:100%;aspect-ratio:1200/811;max-height:50vh;background:url(fotos/portada.jpg) 50% 50%/cover no-repeat;border-radius:18px;box-shadow:0 14px 30px rgba(0,0,0,.35);margin-bottom:22px;flex:none}
 #covB{margin-top:22px!important}
 </style>
+<style>html,body{touch-action:pan-x pan-y}</style>
+<script>/* Sin zoom: bloquea pellizcar y doble toque (iPhone ignora user-scalable) */
+document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});
+document.addEventListener("touchmove",e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
+let __lt=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-__lt<300&&!e.target.closest("input,textarea,a,button,[data-ph],summary,label"))e.preventDefault();__lt=n},{passive:false});
+</script>
 </head>
 <body class="v-relieve">
 
