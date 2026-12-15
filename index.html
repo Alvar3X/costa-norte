@@ -109,6 +109,7 @@ button,a{font:inherit;color:inherit;touch-action:manipulation}
 <style>
 .mapw{position:relative;display:block;flex:1 1 0;min-height:170px;width:auto;align-self:stretch;margin:2px 16px 10px;border-radius:18px;overflow:hidden;background:var(--sea)}
 .mapw svg.m{position:absolute;inset:0;width:100%;height:100%}
+#tiles{position:absolute;inset:0;z-index:0;pointer-events:none;background:#eef2ee}#tiles:empty{display:none}.mapw.real svg.m{z-index:1}#tiles .leaflet-control-attribution{pointer-events:auto;font-size:9px;background:rgba(255,255,255,.75)}.mapw.real .note{display:none}
 .pin{position:absolute;transform:translate(-50%,-100%);border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;min-width:44px;min-height:44px;justify-content:flex-end;transition:opacity .2s,filter .2s;z-index:1}
 .pin i{display:grid;place-items:center;width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--acc);box-shadow:0 3px 8px rgba(0,0,0,.25);border:2px solid #fff;transition:transform .2s}
 .pin i svg{transform:rotate(45deg);width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2.2}
@@ -154,6 +155,7 @@ button,a{font:inherit;color:inherit;touch-action:manipulation}
 
 </style>
   <div class="mapw" id="mapw">
+    <div id="tiles"></div>
     <svg class="m" id="msvg" aria-hidden="true"></svg>
     <span class="hint" id="hint"></span>
     <span class="note" id="mnote"></span>
@@ -286,7 +288,7 @@ const CAT = {
 const PINS = [
   {c:"super", lat:null, lng:null, id:"", q:"Supermercado Pocas Pecas, Bahía Mansa 777, Algarrobo", n:"Pocas Pecas", d:{es:"Supermercado cercano, en Bahía Mansa",en:"Nearby supermarket on Bahía Mansa",pt:"Mercado próximo, na Bahía Mansa"}},
   {c:"super", lat:null, lng:null, id:"", q:"Supermercado El Bosque Algarrobo", n:"El Bosque", d:{es:"Supermercado cercano a las cabañas",en:"Supermarket near the cabins",pt:"Mercado perto das cabanas"}},
-  {c:"super", lat:-33.36932, lng:-71.66936, id:"ChIJAZn4jV8RYpYRxcGexrNw3g8", q:"Express de Lider Algarrobo", n:"Líder Express", d:{es:"Supermercado grande · todos los días 8:00 a 21:00",en:"Large supermarket · daily 8am to 9pm",pt:"Supermercado grande · todos os dias 8h às 21h"}},
+  {c:"super", lat:-33.36932, lng:-71.66936, id:"ChIJAZn4jV8RYpYRxcGexrNw3g8", q:"Express de Lider Algarrobo", n:"Líder Express", d:{es:"Supermercado grande · lun. a sáb. 8:00 a 21:30, dom. 8:00 a 21:00",en:"Large supermarket · Mon–Sat 8am–9:30pm, Sun 8am–9pm",pt:"Supermercado grande · seg. a sáb. 8h às 21h30, dom. 8h às 21h"}},
   {c:"playa", lat:-33.36790, lng:-71.68868, id:"ChIJTbh41WsRYpYRW7sN4yMnDyM", q:"Playa El Canelo Algarrobo", n:"El Canelo", d:{es:"La más cercana: 4 cuadras por calle El Canelo",en:"The closest: 4 blocks down El Canelo street",pt:"A mais próxima: 4 quadras pela rua El Canelo"}},
   {c:"playa", lat:-33.36628, lng:-71.68708, id:"ChIJ4UISMDYRYpYRlWMCeDpXU58", q:"Playa El Canelillo Algarrobo", n:"El Canelillo", d:{es:"Arena blanca, por un sendero entre pinos",en:"White sand, down a path through the pines",pt:"Areia branca, por uma trilha entre pinheiros"}},
   {c:"playa", lat:-33.36074, lng:-71.66570, id:"ChIJT8oBv9gTYpYRb0GISzkW-sY", q:"Playa Las Cadenas Algarrobo", n:"Las Cadenas", d:{es:"Playa del centro, ideal para caminar",en:"Town beach, great for walks",pt:"Praia do centro, ótima para caminhar"}},
@@ -410,7 +412,20 @@ function walk(){
    <path d="${d(WALK2)}" fill="none" stroke="#F3BB4A" stroke-width="4" stroke-dasharray="1 8" stroke-linecap="round"/>
    <g transform="translate(${X(m[1]).toFixed(1)} ${Y(m[0]).toFixed(1)})"><rect x="${-(L.walk.length*3.3+7)}" y="26" width="${L.walk.length*6.6+14}" height="22" rx="11" fill="#134C69"/><text x="${-(L.walk.length*3.3)}" y="41" font-size="12" font-weight="700" fill="#F3BB4A" font-family="Calibri,Carlito,sans-serif">${esc(L.walk)}</text></g>`;
 }
+/* Mapa real (OpenStreetMap), fijo, sin arrastrar ni hacer zoom. Si no carga, queda el mapa dibujado */
+const REAL=/[?&]mapa=real/.test(location.search);
+let LM=null;
+if(REAL){ const l=document.createElement("link"); l.rel="stylesheet"; l.href="lib/leaflet.css"; document.head.appendChild(l);
+  const sc=document.createElement("script"); sc.src="lib/leaflet.js";
+  sc.onload=()=>{ try{ LM=L.map("tiles",{zoomControl:false,dragging:false,touchZoom:false,doubleClickZoom:false,scrollWheelZoom:false,boxZoom:false,keyboard:false,zoomSnap:0,fadeAnimation:false,zoomAnimation:false,inertia:false});
+    LM.attributionControl.setPrefix(false);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(LM);
+    $("mapw").classList.add("real"); fit(); drawMap(); drawPins(); }catch(e){ LM=null; } };
+  document.head.appendChild(sc); }
 function drawMap(){
+  if(LM){ LM.invalidateSize(false); const z=Math.log2(MW*360/(256*(V.e-V.w)));
+    LM.setView([(V.n+V.s)/2,(V.e+V.w)/2],z,{animate:false});
+    $("msvg").setAttribute("viewBox",`0 0 ${MW} ${MH}`); $("msvg").innerHTML=walk(); return; }
   const pts = a => a.map(([la,ln])=>X(ln).toFixed(1)+" "+Y(la).toFixed(1)).join(" L");
   const land = "M"+pts([[-33.3668,-71.80],...COAST,[-33.30,-71.60],[-33.50,-71.60],[-33.50,-71.80]])+" Z";
   const isl = [X(-71.6795),Y(-33.3577)];
@@ -736,11 +751,11 @@ body.inst-on .more{visibility:hidden}
 .cover.off{opacity:0;transform:scale(1.04);pointer-events:none}
 @media (prefers-reduced-motion:reduce){.cover{transition:none}}
 </style>
-<div class="cover" id="cover"><small>VR Alojamientos</small><h1>Cabañas<br>Costa Norte</h1><p id="covP">Algarrobo · a 4 cuadras de Playa El Canelo</p><button id="covB">Entrar</button></div>
+<div class="cover" id="cover"><small>Le damos la bienvenida</small><h1>Cabañas<br>Costa Norte</h1><p id="covP">Algarrobo · a 4 cuadras de Playa El Canelo</p><button id="covB">Ingresar</button></div>
 <script>
 { const c=document.getElementById("cover"), L=(navigator.language||"es").slice(0,2);
-  const t={en:["Algarrobo · 4 blocks from El Canelo beach","Enter"],pt:["Algarrobo · a 4 quadras da praia El Canelo","Entrar"]}[(localStorage.getItem("vrc-lang")||'"'+L+'"').replace(/"/g,"")];
-  if(t){ document.getElementById("covP").textContent=t[0]; document.getElementById("covB").textContent=t[1]; }
+  const t={en:["Algarrobo · 4 blocks from El Canelo beach","Enter","Welcome"],pt:["Algarrobo · a 4 quadras da praia El Canelo","Entrar","Seja bem-vindo"]}[(localStorage.getItem("vrc-lang")||'"'+L+'"').replace(/"/g,"")];
+  if(t){ document.getElementById("covP").textContent=t[0]; document.getElementById("covB").textContent=t[1]; c.querySelector("small").textContent=t[2]; }
   let seen=false; try{ seen=sessionStorage.getItem("vrc-cover")==="1"; }catch(e){}
   if(seen) c.remove();
   else document.getElementById("covB").addEventListener("click",()=>{ try{sessionStorage.setItem("vrc-cover","1")}catch(e){} c.classList.add("off"); setTimeout(()=>c.remove(),500); });
