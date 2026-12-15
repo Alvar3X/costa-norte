@@ -337,6 +337,7 @@ const ARR_CAB={1:[PORTON(1),ENTRADA(1)],2:[PORTON(2),ENTRADA(2)],3:[PORTON(3),EN
   7:[P78,{img:"fotos/est7.jpg",t:T3("Estacionamiento 7: debajo de las cabañas","Cabin 7 parking: under the cabins","Vaga da 7: embaixo das cabanas")},ENTRADA(7)],
   8:[P78,{img:"fotos/est8.jpg",t:T3("Estacionamiento 8: pegado a la reja","Cabin 8 parking: next to the fence","Vaga da 8: junto à cerca")},ENTRADA(8)]};
 const arrPics=()=>[...ARR_GEN,...(cab?ARR_CAB[cab]:[])];
+const BAS_PICS=[{img:"fotos/basura.jpg",t:T3("① Tacho de basura","① Trash bin","① Contêiner de lixo")}];
 const TIN_PICS=[{img:"fotos/tinajasAB.jpg",t:T3("Tinajas A y B, entre las cabañas 4 y 7","Hot tubs A and B, between cabins 4 and 7","Ofurôs A e B, entre as cabanas 4 e 7")}];
 /* Cada cabaña: fila, dónde estaciona y si trae tinaja incluida */
 const CAB = {
@@ -636,7 +637,7 @@ function sheetHTML(k){
       const inner = (m.img?`<img src="${esc(m.img)}" alt="" onerror="this.remove()">`:"")+(m.img?"":`<span class="ph">${ic(m.k==="video"?"play":"eye")}</span>`)+`<span class="cap">${esc(m.t[lang])}${m.url||m.img?"":" · "+esc(L.soon)}</span>`;
       return m.url?`<a href="${esc(m.url)}">${inner}</a>`:m.img?`<a href="#" data-ph="m:${MEDIA.filter(x=>x.img).indexOf(m)}">${inner}</a>`:`<a aria-disabled="true">${inner}</a>`;}).join("")}</div>`];
   if(k==="out"){ const n=L.co.length, c=done.filter(i=>i<n).length;
-    return [L.outH, `${times(L)}<p style="margin:0 0 8px">${esc(L.outP)}</p><div class="prog"><i style="width:${c/n*100}%"></i></div><p class="small" style="margin:0 0 4px">${c} ${esc(L.of)} ${n} ${esc(L.done)}</p><div class="chk">${L.co.map((x,i)=>`<label><input type="checkbox" data-co="${i}" ${done.includes(i)?"checked":""}><span>${esc(x)}</span></label>`).join("")}</div><a class="cta" href="${wa(L.msgOut(cab))}">${esc(L.tellOut)}</a><p class="small">${esc(L.forgot)}</p>`];}
+    return [L.outH, `${times(L)}<p style="margin:0 0 8px">${esc(L.outP)}</p><div class="prog"><i style="width:${c/n*100}%"></i></div><p class="small" style="margin:0 0 4px">${c} ${esc(L.of)} ${n} ${esc(L.done)}</p><div class="chk">${L.co.map((x,i)=>`<label><input type="checkbox" data-co="${i}" ${done.includes(i)?"checked":""}><span>${esc(x)}</span></label>`).join("")}</div>${gal(BAS_PICS,"b")}<a class="cta" href="${wa(L.msgOut(cab))}">${esc(L.tellOut)}</a><p class="small">${esc(L.forgot)}</p>`];}
   if(k==="more") return [L.moreH, `<p class="intro">${esc(L.moreP)}</p><div class="city">${Object.entries(L.cities).map(([c,[n,s]])=>`<button data-city="${c}" aria-pressed="${city===c}">${esc(n)}<small>${esc(c===city&&cityAuto?L.near:s)}</small></button>`).join("")}</div><a class="cta" href="${esc(P.web[city])}">${esc(L.go+L.cities[city][0])}</a>`];
   return ["",""];
 }
@@ -667,7 +668,7 @@ function render(){
 }
 
 let lbL=[],lbk=0;
-const phList=k=>k==="a"?arrPics():k==="t"?[...TIN_PICS,...MEDIA.filter(x=>x.img&&x.t.es==="La tinaja")]:MEDIA.filter(x=>x.img);
+const phList=k=>k==="a"?arrPics():k==="b"?BAS_PICS:k==="t"?[...TIN_PICS,...MEDIA.filter(x=>x.img&&x.t.es==="La tinaja")]:MEDIA.filter(x=>x.img);
 function lbPaint(){ const m=lbL[lbk]; $("lbI").src=m.img; $("lbT").textContent=m.t[lang]; }
 document.addEventListener("click", e=>{
   const cp=e.target.closest("[data-copy]"); if(cp){ const t=cp.dataset.copy, L=T[lang]; Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>{cp.textContent=L.copiado;setTimeout(()=>cp.textContent=L.copiar,1400)}).catch(()=>{}); return; }
