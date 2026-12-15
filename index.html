@@ -297,7 +297,8 @@ const CAT = {
 /* 2 o 3 sugerencias por categoría. Sin lat/lng = pendiente: no aparece en el mapa hasta completar */
 const PINS = [
   {c:"super", lat:-33.3739658, lng:-71.6842008, id:"", q:"-33.3739658,-71.6842008", n:"Pocas Pecas", d:{es:"Supermercado a pocas cuadras, en Bahía Mansa",en:"Supermarket a few blocks away, on Bahía Mansa",pt:"Mercado a poucas quadras, na Bahía Mansa"}},
-  {c:"super", lat:null, lng:null, id:"", q:"Supermercado El Bosque Algarrobo", n:"El Bosque", d:{es:"Supermercado cercano a las cabañas",en:"Supermarket near the cabins",pt:"Mercado perto das cabanas"}},
+  {c:"super", lat:-33.3665637, lng:-71.6784801, id:"ChIJ-wSc0mcRYpYRnhoqQ7FIFm4", q:"Supermercado Verdemar, Bellavista 3163, Algarrobo", n:"Verdemar", d:{es:"Supermercado familiar · lun. a jue. 8:30 a 20:30, vie. y sáb. 8:30 a 22:30, dom. 8:30 a 20:00",en:"Family-run supermarket · Mon–Thu 8:30am–8:30pm, Fri–Sat 8:30am–10:30pm, Sun 8:30am–8pm",pt:"Mercado familiar · seg. a qui. 8h30 às 20h30, sex. e sáb. 8h30 às 22h30, dom. 8h30 às 20h"}},
+  {c:"super", lat:-33.3671758, lng:-71.6832311, id:"ChIJA4-R1h4RYpYRsy2wMcoGnWs", q:"Supermercado La Puntilla, Los Abogados 3507, Algarrobo", n:"La Puntilla", d:{es:"Supermercado de barrio · lun. a vie. 10:00 a 14:30 y 17:00 a 22:00, sáb. y dom. 10:00 a 22:00",en:"Neighbourhood supermarket · Mon–Fri 10am–2:30pm & 5–10pm, Sat–Sun 10am–10pm",pt:"Mercado de bairro · seg. a sex. 10h às 14h30 e 17h às 22h, sáb. e dom. 10h às 22h"}},
   {c:"super", lat:-33.36932, lng:-71.66936, id:"ChIJAZn4jV8RYpYRxcGexrNw3g8", q:"Express de Lider Algarrobo", n:"Líder Express", d:{es:"Supermercado grande · lun. a sáb. 8:00 a 21:30, dom. 8:00 a 21:00",en:"Large supermarket · Mon–Sat 8am–9:30pm, Sun 8am–9pm",pt:"Supermercado grande · seg. a sáb. 8h às 21h30, dom. 8h às 21h"}},
   {c:"playa", lat:-33.36790, lng:-71.68868, id:"ChIJTbh41WsRYpYRW7sN4yMnDyM", q:"Playa El Canelo Algarrobo", n:"El Canelo", d:{es:"La más cercana: 4 cuadras por calle El Canelo",en:"The closest: 4 blocks down El Canelo street",pt:"A mais próxima: 4 quadras pela rua El Canelo"}},
   {c:"playa", lat:-33.36628, lng:-71.68708, id:"ChIJ4UISMDYRYpYRlWMCeDpXU58", q:"Playa El Canelillo Algarrobo", n:"El Canelillo", d:{es:"Arena blanca, por un sendero entre pinos",en:"White sand, down a path through the pines",pt:"Areia branca, por uma trilha entre pinheiros"}},
@@ -416,6 +417,7 @@ const ROADS = [
 const WALK=[[-33.37123,-71.68108],[-33.3700,-71.6830],[-33.3685,-71.6850],[-33.36790,-71.68868]];
 const WALK2=[[-33.3685,-71.6850],[-33.3672,-71.6862],[-33.36628,-71.68708]];
 function walk(){
+  if(cat!=="playa") return "";  /* el camino a pie solo se muestra en Playa */
   const d=a=>"M"+a.map(([la,ln])=>X(ln).toFixed(1)+" "+Y(la).toFixed(1)).join(" L");
   const m=[-33.3693,-71.6870], L=T[lang];
   return `<path d="${d(WALK)}" fill="none" stroke="#F3BB4A" stroke-width="4" stroke-dasharray="1 8" stroke-linecap="round"/>
