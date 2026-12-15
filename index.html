@@ -510,7 +510,7 @@ const T = {
   mediaP:"Toque una foto para verla en grande.", soon:"Próximamente",
   basH:"¿Dónde dejar la basura?", recP:"Si tiene botellas u otros reciclables, puede dejarlos a un costado del tacho: nosotros nos encargamos de reciclarlos. ¡Gracias por ayudarnos a cuidar el entorno!",
   outH:"Antes de su salida", outP:"Gracias por su visita. Le dejamos esta pequeña lista:",
-  co:["Loza lavada y sin guardar","Camas tal como están: no es necesario hacerlas","Basura en bolsas cerradas, en el tacho de basura frente a su cabaña (hay uno por cada par: 1-2, 3-4, 5-6 y 7-8), bien tapado","Luces y estufas apagadas","Llave de gas de la cocina cerrada","Ventanas y puertas cerradas","Una última mirada por si olvida algo","Para salir: abra la puerta peatonal, deje las llaves de la cabaña en la cajita y gire los números de la clave"],
+  co:["Loza lavada y sin guardar", "Camas tal como están: no es necesario hacerlas", "Luces y estufas apagadas", "Llave de gas de la cocina cerrada", "Ventanas y puertas cerradas", "Una última mirada por si olvida algo", "Para salir: abra la puerta peatonal, deje las llaves de la cabaña en la cajita y gire los números de la clave", "Basura en bolsa cerrada, en el tacho frente a la escalera de su cabaña"],
   of:"de", done:"listos", tellOut:"Avisar mi salida", msgOut:c=>"Hola, ya hicimos el check-out"+(c?" de la cabaña "+c:"")+". ¡Muchas gracias!",
   forgot:"Si olvida algo, lo guardamos con cuidado hasta que usted o alguien autorizado lo retire. No realizamos envíos.",
   wsMsg:"Hola, tengo una consulta sobre mi estadía en las Cabañas Costa Norte.",
@@ -546,7 +546,7 @@ const T = {
   mediaP:"Tap a photo to see it full size.", soon:"Coming soon",
   basH:"Where to leave the trash?", recP:"If you have bottles or other recyclables, you may leave them next to the bin: we will take care of recycling them. Thank you for helping us look after our surroundings!",
   outH:"Before you leave", outP:"Thank you for staying with us. A short checklist:",
-  co:["Dishes washed, no need to put them away","Beds as they are: no need to make them","Trash in closed bags, in the bin in front of your cabin (one for each pair: 1-2, 3-4, 5-6 and 7-8), lid closed","Lights and heaters off","Kitchen gas valve closed","Windows and doors closed","One last look for your belongings","To leave: open the pedestrian gate, put the cabin keys in the little box and spin the code numbers"],
+  co:["Dishes washed, no need to put them away", "Beds as they are: no need to make them", "Lights and heaters off", "Kitchen gas valve closed", "Windows and doors closed", "One last look for your belongings", "To leave: open the pedestrian gate, put the cabin keys in the little box and spin the code numbers", "Trash in a closed bag, in the bin in front of your cabin's stairs"],
   of:"of", done:"done", tellOut:"Let us know you've left", msgOut:c=>"Hi, we've checked out"+(c?" of cabin "+c:"")+". Thank you!",
   forgot:"If you forget something, we keep it safe until you or someone you authorise picks it up. We don't ship items.",
   wsMsg:"Hi, I have a question about my stay at Cabañas Costa Norte.",
@@ -582,7 +582,7 @@ const T = {
   mediaP:"Toque numa foto para ver em tamanho grande.", soon:"Em breve",
   basH:"Onde deixar o lixo?", recP:"Se tiver garrafas ou outros recicláveis, pode deixá-los ao lado do contêiner: nós cuidamos da reciclagem. Obrigado por nos ajudar a cuidar do entorno!",
   outH:"Antes de sair", outP:"Obrigado pela visita. Deixamos esta pequena lista:",
-  co:["Louça lavada, sem guardar","Camas como estão: não precisa arrumar","Lixo em sacos fechados, no contêiner em frente à sua cabana (um para cada par: 1-2, 3-4, 5-6 e 7-8), tampado","Luzes e aquecedores desligados","Registro de gás da cozinha fechado","Janelas e portas fechadas","Uma última olhada para não esquecer nada","Para sair: abra o portão de pedestres, deixe as chaves da cabana na caixinha e gire os números do código"],
+  co:["Louça lavada, sem guardar", "Camas como estão: não precisa arrumar", "Luzes e aquecedores desligados", "Registro de gás da cozinha fechado", "Janelas e portas fechadas", "Uma última olhada para não esquecer nada", "Para sair: abra o portão de pedestres, deixe as chaves da cabana na caixinha e gire os números do código", "Lixo em saco fechado, no contêiner em frente à escada da sua cabana"],
   of:"de", done:"feitos", tellOut:"Avisar que saí", msgOut:c=>"Olá, já fizemos o check-out"+(c?" da cabana "+c:"")+". Obrigado!",
   forgot:"Se esquecer algo, guardamos com cuidado até você ou alguém autorizado retirar. Não fazemos envios.",
   wsMsg:"Olá, tenho uma dúvida sobre minha estadia nas Cabañas Costa Norte.",
@@ -591,7 +591,7 @@ const T = {
 function parkTxt(l,c){const k=CAB[c],L=T[l];return L.gate[k.g]+({es:" y ",en:" and ",pt:" e "})[l]+L.park[k.p]+"."}
 
 let lang = store.get("vrc-lang", (navigator.language||"es").slice(0,2)); if(!T[lang]) lang="es";
-let done = store.get("vrc-co", []), cab = store.get("vrc-cab", 0);
+let done = store.get("vrc-co2", []), cab = store.get("vrc-cab", 0);
 let cat = "super", sel = null, openSheet = null, city = store.get("vrc-city", "algarrobo"), cityAuto = false;
 const $ = id => document.getElementById(id);
 
@@ -740,7 +740,7 @@ document.addEventListener("click", e=>{
 });
 document.addEventListener("change", e=>{
   const c=e.target.closest("[data-co]"); if(!c) return; const i=+c.dataset.co;
-  done = c.checked?[...new Set([...done,i])]:done.filter(x=>x!==i); store.set("vrc-co",done);
+  done = c.checked?[...new Set([...done,i])]:done.filter(x=>x!==i); store.set("vrc-co2",done);
   const n=T[lang].co.length, k=done.filter(x=>x<n).length;
   $("shB").querySelector(".prog i").style.width=(k/n*100)+"%";
   $("shB").querySelector(".prog+.small").textContent=`${k} ${T[lang].of} ${n} ${T[lang].done}`;
