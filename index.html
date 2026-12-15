@@ -677,6 +677,23 @@ function open(k){
   if(k==="more") locate();
 }
 function close(){ openSheet=null; $("sheet").classList.remove("on"); $("scrim").classList.remove("on"); }
+/* Botón atrás (Android): cierra la foto o la ventana y vuelve al inicio; en el inicio, dos veces seguidas para salir */
+{ const BK={es:"Presione atrás otra vez para salir",en:"Press back again to exit",pt:"Pressione voltar de novo para sair"};
+  const toast=document.createElement("div"); toast.id="bkT";
+  toast.style.cssText="position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#134C69;color:#fff;font:700 14px Calibri,Carlito,sans-serif;padding:10px 16px;border-radius:99px;box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;transition:opacity .2s;pointer-events:none;z-index:90;white-space:nowrap";
+  document.body.appendChild(toast);
+  let armed=0, tt=null;
+  try{ history.replaceState({vrc:"base"},""); history.pushState({vrc:"guard"},""); }catch(e){}
+  addEventListener("popstate",()=>{
+    const lbOn=$("lb").classList.contains("on");
+    if(lbOn){ $("lb").classList.remove("on"); history.pushState({vrc:"guard"},""); return; }
+    if(openSheet){ close(); history.pushState({vrc:"guard"},""); return; }
+    if(Date.now()-armed<2000){ history.back(); return; }
+    armed=Date.now(); toast.textContent=BK[lang]||BK.es; toast.style.opacity="1";
+    clearTimeout(tt); tt=setTimeout(()=>toast.style.opacity="0",1800);
+    history.pushState({vrc:"guard"},"");
+  });
+}
 
 /* Ubicación: elige Santiago o Algarrobo según el más cercano; si no hay permiso, queda Algarrobo */
 function locate(){
