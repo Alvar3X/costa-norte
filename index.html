@@ -618,7 +618,7 @@ function showPop(){
 }
 function drawDock(){
   const L=T[lang].tiles;
-  const t=[["in","in"],["stay","home"],["tinaja","tub"],["media","img"],["out","out"]];
+  const t=[["in","in"],["stay","home"],["tinaja","tub"],["out","out"],["media","img"]];
   $("dock").innerHTML = t.map(([k,i])=>`<button class="tile" data-sheet="${k}">${ic(i)}<span>${esc(L[k])}</span></button>`).join("")
     + `<a class="tile ws" href="${wa(T[lang].wsMsg)}">${ic("chat")}<span>${esc(L.ws)}</span></a>`;
   $("more").innerHTML = ic("pinm") + `<span>${esc(T[lang].more)}</span>`;
