@@ -35,6 +35,16 @@ button,a{font:inherit;color:inherit;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+
+<style>/* Pensada para celular: en pantallas grandes se ve como un teléfono al centro */
+@media (min-width:560px){
+ html{background:#dfe7ec}
+ body{background:#dfe7ec}
+ .app{max-width:440px;margin:0 auto;background:var(--bg);box-shadow:0 0 40px rgba(19,76,105,.18)}
+ .sheet{max-width:440px!important}
+ .cover{max-width:440px!important;margin:0 auto!important}
+ .inst{max-width:408px!important;margin:0 auto!important}
+}</style>
 </head>
 <body class="v-relieve">
 
